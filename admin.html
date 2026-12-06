@@ -35,6 +35,11 @@
     .versoes img { width: 54px; cursor: pointer; opacity: .55; }
     .versoes img.escolhida { opacity: 1; outline: 3px solid var(--rosa); outline-offset: 2px; }
     #login { max-width: 380px; margin: 80px auto; display: grid; gap: 14px; }
+    #novo { display: grid; gap: 12px; margin-bottom: 22px; }
+    #novo .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    #novo input, #novo textarea { width: 100%; }
+    #novo-ok { background: #fff; border: 2px dashed var(--verde); border-radius: 12px; padding: 12px; }
+    #novo-ok textarea { min-height: 110px; }
     @media (max-width: 900px) { .pedido-card { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -52,8 +57,28 @@
     <div class="barra">
       <span class="marca">Meu Pet <em>Tá Feio</em> · admin</span>
       <div class="abas" id="abas"></div>
+      <button class="aba" id="abrir-novo">➕ Pedido do Direct</button>
       <button class="aba" id="sair">Sair</button>
     </div>
+    <form id="novo" class="cartao" hidden>
+      <h3 style="margin:0">Pedido que chegou pelo Instagram</h3>
+      <p style="margin:0">Suba a foto que o cliente mandou no Direct. Sai um link de pagamento pra colar na conversa;
+        quando ele pagar, o desenho é gerado sozinho, igual pedido do site.</p>
+      <label>Foto do pet <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required></label>
+      <div class="linha">
+        <label>Nome do pet <input name="nome_pet" required maxlength="80"></label>
+        <label>@ do cliente <input name="instagram" required maxlength="60" placeholder="@fulano"></label>
+      </div>
+      <label>Detalhes (opcional) <textarea name="observacoes" maxlength="500" placeholder="o que o cliente pediu de especial"></textarea></label>
+      <label>E-mail do cliente (opcional) <input name="email" type="email" maxlength="160"></label>
+      <button class="botao" type="submit">Criar pedido e gerar link de pagamento</button>
+      <p id="novo-erro" style="color:#c0392b;margin:0"></p>
+      <div id="novo-ok" hidden>
+        <p style="margin:0 0 8px"><b>Pronto!</b> Mensagem pra colar no Direct:</p>
+        <textarea id="novo-msg" readonly></textarea>
+        <button class="botao amarelo" type="button" id="novo-copiar">📋 Copiar mensagem</button>
+      </div>
+    </form>
     <div class="lista" id="lista"></div>
   </div>
 </div>
@@ -125,7 +150,7 @@
         <div class="info">
           <p><span class="status s-${p.status}">${p.status.replace("_", " ")}</span></p>
           <p><b>${esc(p.nome_pet)}</b></p>
-          <p>✉️ <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></p>
+          ${p.email ? `<p>✉️ <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></p>` : ""}
           ${p.instagram ? `<p>📷 <a href="https://instagram.com/${esc(p.instagram)}" target="_blank">@${esc(p.instagram)}</a></p>` : ""}
           ${p.observacoes ? `<p>📝 ${esc(p.observacoes)}</p>` : ""}
           ${p.ultima_alteracao ? `<p>🔁 última alteração: ${esc(p.ultima_alteracao)}</p>` : ""}
@@ -159,6 +184,10 @@
         acao(nome, p);
       });
       if (p.status === "aguardando_pagamento") {
+        if (p.mp_preference_id) botao("🔗 Copiar link de pagamento", "", async function () {
+          await navigator.clipboard.writeText(linkPagamento(p.mp_preference_id));
+          this.textContent = "Copiado ✔"; setTimeout(() => this.textContent = "🔗 Copiar link de pagamento", 2500);
+        });
         confirmar("⚡ Gerar sem pagamento", "amarelo", "liberar");
         confirmar("🗑️ Excluir pedido", "perigo", "excluir");
       }
@@ -195,6 +224,39 @@
     a.download = `meupettafeio-${p.nome_pet.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.id.slice(0, 6)}.png`;
     a.href = c.toDataURL("image/png"); a.click();
   }
+
+  const linkPagamento = (pref) => "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=" + pref;
+
+  // Pedido do Direct: usa a mesma função do site (foto + preferência do Mercado Pago), só que sem e-mail obrigatório.
+  const novo = document.getElementById("novo");
+  document.getElementById("abrir-novo").onclick = () => { novo.hidden = !novo.hidden; };
+  novo.onsubmit = async (e) => {
+    e.preventDefault();
+    const erro = document.getElementById("novo-erro"), ok = document.getElementById("novo-ok");
+    const enviar = novo.querySelector("button[type=submit]");
+    erro.textContent = ""; ok.hidden = true;
+    const dados = new FormData(novo);
+    dados.set("instagram", String(dados.get("instagram") || "").trim().replace(/^@+/, ""));
+    enviar.disabled = true; enviar.textContent = "Criando…";
+    try {
+      const r = await fetch(C.SUPABASE_URL + "/functions/v1/criar-pedido", { method: "POST", headers: { apikey: C.SUPABASE_ANON_KEY }, body: dados });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.pagamento_url) throw new Error(j.erro || "Falhou");
+      document.getElementById("novo-msg").value =
+        `Recebi a foto! 🖍️ Pra fechar o pedido do desenho de ${dados.get("nome_pet")} é só pagar por aqui (R$ 15, Pix ou cartão):
+${j.pagamento_url}
+
+Assim que cair o pagamento eu começo, e em até 2 dias úteis te mando o desenho aqui no Direct 😉`;
+      ok.hidden = false;
+      novo.querySelectorAll("input, textarea:not(#novo-msg)").forEach((el) => el.value = "");
+      abaAtual = "aguardando_pagamento"; await carregar();
+    } catch (err) { erro.textContent = err.message; }
+    enviar.disabled = false; enviar.textContent = "Criar pedido e gerar link de pagamento";
+  };
+  document.getElementById("novo-copiar").onclick = async function () {
+    await navigator.clipboard.writeText(document.getElementById("novo-msg").value);
+    this.textContent = "Copiado ✔"; setTimeout(() => this.textContent = "📋 Copiar mensagem", 2500);
+  };
 
   async function iniciar() {
     const { data: { session } } = await sb.auth.getSession();
