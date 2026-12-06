@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedido recebido · Meu Pet Tá Feio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;800;900&family=Shrikhand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <div class="container" style="max-width:680px;text-align:center;padding:60px 0">
+    <a class="marca" href="./">Meu Pet <em>Tá Feio</em></a>
+    <div class="cartao" style="margin-top:30px">
+      <div style="font-size:3.5rem">🎨</div>
+      <h1 id="titulo" style="font-size:2.4rem;margin:10px 0">Pagamento confirmado!</h1>
+      <p id="texto">Seu pet já entrou na fila da feiura. Em até <span class="prazo">2 dias úteis</span> o desenho chega no seu e-mail (olha o spam também).</p>
+      <p class="rabisco">ele não faz ideia do que vem por aí</p>
+      <p>Dúvidas? Chama no Instagram <a id="link-insta" href="#" target="_blank" rel="noopener"></a>.</p>
+      <a class="botao amarelo" href="./">Voltar pro site</a>
+    </div>
+  </div>
+  <script>
+    const C = window.CONFIG;
+    document.querySelectorAll(".prazo").forEach((el) => (el.textContent = C.PRAZO));
+    const insta = document.getElementById("link-insta");
+    insta.href = "https://instagram.com/" + C.INSTAGRAM; insta.textContent = "@" + C.INSTAGRAM;
+    if (new URLSearchParams(location.search).get("pendente")) {
+      document.getElementById("titulo").textContent = "Pagamento em processamento";
+      document.getElementById("texto").textContent =
+        "Assim que o Mercado Pago confirmar o pagamento, seu pedido entra na fila. Você não precisa fazer mais nada.";
+    }
+  </script>
+</body>
+</html>

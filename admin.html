@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Meu Pet Tá Feio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;800;900&family=Shrikhand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="config.js"></script>
+  <style>
+    body { font-size: 16px; }
+    .barra { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 18px 0; }
+    .abas { display: flex; gap: 8px; flex-wrap: wrap; }
+    .aba { border: 2px solid var(--tinta); background: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 800; cursor: pointer; }
+    .aba.ativa { background: var(--tinta); color: var(--amarelo); }
+    .aba b { background: var(--rosa); color: #fff; border-radius: 999px; padding: 0 7px; margin-left: 4px; font-size: .8em; }
+    .lista { display: grid; gap: 22px; padding-bottom: 60px; }
+    .pedido-card { display: grid; grid-template-columns: 200px 1fr 300px; gap: 20px; align-items: start; }
+    .pedido-card img { border-radius: 10px; border: 2px solid var(--tinta); background: #fff; width: 100%; }
+    .desenho { background: #fff; min-height: 200px; display: grid; place-items: center; border-radius: 10px; border: 2px dashed #bbb; text-align: center; color: var(--cinza); }
+    .status { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 900; font-size: .85rem; border: 2px solid var(--tinta); }
+    .s-aguardando_pagamento { background: #eee; } .s-pago, .s-gerando { background: var(--amarelo); }
+    .s-revisao { background: var(--rosa); color: #fff; } .s-aprovado { background: var(--verde); } .s-entregue { background: #cfe8ff; } .s-erro { background: #c0392b; color: #fff; }
+    .acoes { display: grid; gap: 10px; }
+    .acoes .botao { padding: 10px 14px; font-size: .95rem; text-align: center; }
+    .info p { margin: 4px 0; }
+    .info, .pedido-card > * { min-width: 0; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    .versoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .versoes img { width: 54px; cursor: pointer; }
+    #login { max-width: 380px; margin: 80px auto; display: grid; gap: 14px; }
+    @media (max-width: 900px) { .pedido-card { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <form id="login" class="cartao" hidden>
+    <h2 style="margin:0">Admin</h2>
+    <label>E-mail <input type="email" id="l-email" required></label>
+    <label>Senha <input type="password" id="l-senha" required style="font:inherit;padding:12px 14px;border:var(--borda);border-radius:12px"></label>
+    <button class="botao" type="submit">Entrar</button>
+    <p id="l-erro" style="color:#c0392b;margin:0"></p>
+  </form>
+
+  <div id="painel" hidden>
+    <div class="barra">
+      <span class="marca">Meu Pet <em>Tá Feio</em> · admin</span>
+      <div class="abas" id="abas"></div>
+      <button class="aba" id="sair">Sair</button>
+    </div>
+    <div class="lista" id="lista"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  const C = window.CONFIG;
+  const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+
+  const ABAS = [
+    ["revisao", "Para revisar"], ["gerando", "Gerando"], ["pago", "Pagos"], ["aprovado", "Aprovados (entregar)"],
+    ["erro", "Com erro"], ["entregue", "Entregues"], ["aguardando_pagamento", "Sem pagamento"],
+  ];
+  let abaAtual = "revisao";
+  let pedidos = [];
+  const urls = new Map();
+
+  async function urlAssinada(bucket, path) {
+    const k = bucket + "/" + path;
+    if (!urls.has(k)) {
+      const { data } = await sb.storage.from(bucket).createSignedUrl(path, 3600);
+      urls.set(k, data?.signedUrl || "");
+    }
+    return urls.get(k);
+  }
+
+  async function carregar() {
+    const { data, error } = await sb.from("pedidos").select("*").order("criado_em", { ascending: false }).limit(300);
+    if (error) { alert("Erro ao carregar: " + error.message); return; }
+    pedidos = data;
+    desenharAbas(); await desenharLista();
+  }
+
+  function desenharAbas() {
+    const el = document.getElementById("abas");
+    el.innerHTML = "";
+    for (const [st, nome] of ABAS) {
+      const n = pedidos.filter((p) => p.status === st).length;
+      const b = document.createElement("button");
+      b.className = "aba" + (st === abaAtual ? " ativa" : "");
+      b.innerHTML = nome + (n ? ` <b>${n}</b>` : "");
+      b.onclick = () => { abaAtual = st; desenharAbas(); desenharLista(); };
+      el.appendChild(b);
+    }
+  }
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  async function desenharLista() {
+    const lista = document.getElementById("lista");
+    const doStatus = pedidos.filter((p) => p.status === abaAtual);
+    if (!doStatus.length) { lista.innerHTML = `<p class="cartao" style="text-align:center">Nada por aqui. 🐾</p>`; return; }
+    lista.innerHTML = "";
+    for (const p of doStatus) {
+      const card = document.createElement("div");
+      card.className = "cartao pedido-card";
+      const foto = await urlAssinada("fotos", p.foto_path);
+      const desenho = p.desenho_path ? await urlAssinada("desenhos", p.desenho_path) : "";
+      const versoes = await Promise.all((p.versoes || []).map(async (v) => ({ ...v, url: await urlAssinada("desenhos", v.path) })));
+      card.innerHTML = `
+        <div><img src="${foto}" alt="foto"><small>foto original</small></div>
+        <div>
+          <div class="desenho">${desenho ? `<img src="${desenho}" alt="desenho">` :
+            (p.status === "gerando" || p.status === "pago" ? "⏳ gerando… (~1 min)" : "sem desenho ainda")}</div>
+          ${versoes.length > 1 ? `<div class="versoes">${versoes.map((v, i) =>
+            `<img src="${v.url}" title="versão ${i + 1}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}">`).join("")}</div>` : ""}
+        </div>
+        <div class="info">
+          <p><span class="status s-${p.status}">${p.status.replace("_", " ")}</span></p>
+          <p><b>${esc(p.nome_pet)}</b></p>
+          <p>✉️ <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></p>
+          ${p.instagram ? `<p>📷 <a href="https://instagram.com/${esc(p.instagram)}" target="_blank">@${esc(p.instagram)}</a></p>` : ""}
+          ${p.observacoes ? `<p>📝 ${esc(p.observacoes)}</p>` : ""}
+          ${p.ultima_alteracao ? `<p>🔁 última alteração: ${esc(p.ultima_alteracao)}</p>` : ""}
+          ${p.erro ? `<p style="color:#c0392b">⚠️ ${esc(p.erro)}</p>` : ""}
+          <p><small>${new Date(p.criado_em).toLocaleString("pt-BR")} · R$ ${Number(p.valor).toFixed(2)}</small></p>
+          <div class="acoes"></div>
+        </div>`;
+      const acoes = card.querySelector(".acoes");
+      const botao = (txt, cls, fn) => { const b = document.createElement("button"); b.className = "botao " + cls; b.textContent = txt; b.onclick = fn; acoes.appendChild(b); };
+
+      if (p.status === "revisao") botao("✅ Aprovar", "", () => acao("aprovar", p));
+      if (["revisao", "erro", "aprovado", "pago"].includes(p.status)) {
+        const ta = document.createElement("textarea");
+        ta.placeholder = "Pedir alteração (ex.: olhos maiores, deixar o rabo mais curto)";
+        acoes.appendChild(ta);
+        botao("🔁 Gerar de novo", "amarelo", () => acao("regerar", p, ta.value));
+      }
+      if (desenho) botao("⬇️ Baixar (fundo branco)", "amarelo", () => baixar(desenho, p));
+      if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
+
+      card.querySelectorAll(".versoes img").forEach((img) => img.onclick = () => { card.querySelector(".desenho img").src = img.src; });
+      lista.appendChild(card);
+    }
+  }
+
+  async function acao(nome, p, alteracao) {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(C.SUPABASE_URL + "/functions/v1/admin-acao", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + session.access_token },
+      body: JSON.stringify({ acao: nome, pedido: p.id, alteracao }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return alert(j.erro || "Falhou");
+    if (nome === "regerar") abaAtual = "gerando";
+    await carregar();
+  }
+
+  // O desenho vem com fundo transparente; aqui aplicamos branco antes de baixar.
+  async function baixar(url, p) {
+    const img = new Image(); img.crossOrigin = "anonymous"; img.src = url;
+    await img.decode();
+    const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
+    const a = document.createElement("a");
+    a.download = `meupettafeio-${p.nome_pet.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.id.slice(0, 6)}.png`;
+    a.href = c.toDataURL("image/png"); a.click();
+  }
+
+  async function iniciar() {
+    const { data: { session } } = await sb.auth.getSession();
+    document.getElementById("login").hidden = !!session;
+    document.getElementById("painel").hidden = !session;
+    if (session) { await carregar(); setInterval(carregar, 20000); }
+  }
+
+  document.getElementById("login").onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.signInWithPassword({
+      email: document.getElementById("l-email").value, password: document.getElementById("l-senha").value,
+    });
+    if (error) document.getElementById("l-erro").textContent = "Login inválido.";
+    else location.reload();
+  };
+  document.getElementById("sair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  iniciar();
+</script>
+</body>
+</html>

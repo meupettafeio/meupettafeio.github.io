@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meu Pet Tá Feio · desenhos feios (e hilários) do seu pet</title>
+  <meta name="description" content="Mande a foto do seu pet e receba uma caricatura feia, esquisita e muito engraçada dele. R$ 15.">
+  <meta property="og:title" content="Meu Pet Tá Feio">
+  <meta property="og:description" content="Seu pet, só que feio. Caricaturas engraçadas por R$ 15.">
+  <meta property="og:image" content="img/exemplo-depois.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;800;900&family=Shrikhand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <div class="faixa" aria-hidden="true"><div>
+    <span>🐾 SEU PET, SÓ QUE FEIO</span><span>✏️ DESENHADO COM MUITO DESCUIDO</span><span>🎁 O PRESENTE MAIS RIDÍCULO DO ANO</span><span>💸 SÓ R$ 15</span>
+    <span>🐾 SEU PET, SÓ QUE FEIO</span><span>✏️ DESENHADO COM MUITO DESCUIDO</span><span>🎁 O PRESENTE MAIS RIDÍCULO DO ANO</span><span>💸 SÓ R$ 15</span>
+  </div></div>
+
+  <div class="container">
+    <header class="topo">
+      <a class="marca" href="#">Meu Pet <em>Tá Feio</em></a>
+      <a class="botao amarelo" href="#pedido">Quero o meu</a>
+    </header>
+
+    <main>
+      <section class="hero" style="padding-top:10px">
+        <div>
+          <span class="selo">100% sem talento</span>
+          <h1>Seu pet,<br><span class="sublinha">só que feio.</span></h1>
+          <p class="lead">Você manda uma foto. A gente devolve uma caricatura esquisita, desengonçada e impossível de olhar sem rir.</p>
+          <div class="preco"><strong>R$ 15</strong><small>por pet · entrega em até <span class="prazo">2 dias úteis</span></small></div><br>
+          <a class="botao" href="#pedido">Quero estragar meu pet 🐶</a>
+        </div>
+        <div class="antes-depois">
+          <img class="foto-depois" src="img/exemplo-depois.jpg" alt="Caricatura feia de um gato siamês com olhos esbugalhados e língua pra fora">
+          <img class="foto-antes" src="img/exemplo-antes.jpg" alt="Foto original do gato siamês mostrando a língua">
+          <span class="etiqueta e1">antes →</span>
+          <span class="etiqueta e2">← depois (sinto muito)</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <section id="como">
+    <div class="container">
+      <h2>Como funciona</h2>
+      <p class="intro">Três passos. Nenhum deles exige que seu pet colabore.</p>
+      <div class="passos">
+        <div class="cartao"><span class="num">1</span><h3>Manda a foto</h3><p>De preferência com a carinha bem visível. Língua pra fora e olhar perdido ajudam muito.</p></div>
+        <div class="cartao"><span class="num">2</span><h3>Paga R$ 15</h3><p>Pix ou cartão pelo Mercado Pago. Rapidinho e seguro.</p></div>
+        <div class="cartao"><span class="num">3</span><h3>Recebe o feioso</h3><p>Em até <span class="prazo">2 dias úteis</span> o desenho chega no seu e-mail, em alta, pronto pra postar ou imprimir.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Galeria: um desenho por pet (nunca duas versões do mesmo pet: entrega que é IA). -->
+  <section id="galeria">
+    <div class="container">
+      <h2>Vítimas recentes</h2>
+      <p class="intro">Todos foram desenhados a partir de fotos reais. Nenhum pet foi consultado.<br><b>Toque na carta pra ver a foto original.</b></p>
+      <div class="galeria">
+        <figure>
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original do cachorro caramelo">
+            <img class="carta" src="img/foto-caramelo.jpg" alt="Foto original: cachorro caramelo deitado de barriga pra cima no sofá" loading="lazy">
+            <img class="carta em-cima" src="img/pet-caramelo.jpg" alt="Desenho: cachorro caramelo de barriga pra cima, de ponta-cabeça, com olhos esbugalhados" loading="lazy">
+          </button>
+          <figcaption class="rabisco">o sofá é dele, a dignidade não</figcaption>
+        </figure>
+        <figure>
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original da gata tricolor">
+            <img class="carta" src="img/foto-tricolor.jpg" alt="Foto original: gata tricolor andando no quintal" loading="lazy">
+            <img class="carta em-cima" src="img/pet-tricolor.jpg" alt="Desenho: gata tricolor andando, com olhos verdes enormes e a língua pra fora" loading="lazy">
+          </button>
+          <figcaption class="rabisco">andando como quem deve dinheiro</figcaption>
+        </figure>
+        <figure>
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original do gato branco">
+            <img class="carta" src="img/foto-branco.jpg" alt="Foto original: gato branco peludo deitado no chão" loading="lazy">
+            <img class="carta em-cima" src="img/pet-branco.jpg" alt="Desenho: gato branco peludo deitado, com cara de tédio e olhos verdes" loading="lazy">
+          </button>
+          <figcaption class="rabisco">não pediu pra nascer</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="motivos">
+    <div class="container">
+      <h2>Por que alguém pagaria por isso?</h2>
+      <p class="intro">Ótima pergunta. Temos quatro respostas.</p>
+      <div class="motivos">
+        <div class="cartao"><div class="emoji">😂</div><h3>Risada garantida</h3><p>Ninguém consegue ficar sério.</p></div>
+        <div class="cartao"><div class="emoji">🎁</div><h3>Presente</h3><p>Pra quem tem tudo, menos isso.</p></div>
+        <div class="cartao"><div class="emoji">📱</div><h3>Feito pra postar</h3><p>Seus stories nunca mais serão os mesmos.</p></div>
+        <div class="cartao"><div class="emoji">🖼️</div><h3>Vai pra parede</h3><p>Imprime, emoldura, assume.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pedido" class="pedido">
+    <div class="container form-wrap">
+      <div class="resumo">
+        <h2 style="text-align:left">Faça seu pedido</h2>
+        <p>Um desenho feio do seu pet, feito a partir da sua foto.</p>
+        <div class="preco"><strong>R$ 15</strong><small>pagamento único</small></div>
+        <ul>
+          <li>Caricatura exclusiva do seu pet</li>
+          <li>Arquivo em alta resolução, fundo branco</li>
+          <li>Entrega por e-mail em até <span class="prazo">2 dias úteis</span></li>
+          <li>Se não ficar engraçado, a gente refaz</li>
+        </ul>
+      </div>
+
+      <form id="form-pedido" class="cartao" novalidate>
+        <label class="upload" id="upload">
+          <input type="file" name="foto" id="foto" accept="image/jpeg,image/png,image/webp" required>
+          <strong>📸 Clique pra escolher a foto do pet</strong><br>
+          <small>JPG, PNG ou WEBP, até 10 MB. Carinha bem visível!</small>
+          <img id="preview" alt="" hidden>
+        </label>
+        <label>Nome do pet
+          <input type="text" name="nome_pet" maxlength="80" required placeholder="Ex.: Bolacha">
+        </label>
+        <label>Seu e-mail <small>é pra onde o desenho vai</small>
+          <input type="email" name="email" maxlength="160" required placeholder="voce@email.com">
+        </label>
+        <label>Seu @ no Instagram <small>opcional, pra gente te marcar ou avisar</small>
+          <input type="text" name="instagram" maxlength="60" placeholder="@seuperfil">
+        </label>
+        <label>Algum detalhe? <small>opcional: coleira, mania, cor que não aparece na foto…</small>
+          <textarea name="observacoes" maxlength="500" placeholder="Ex.: ele tem uma mancha branca no peito que não aparece na foto"></textarea>
+        </label>
+        <label class="aceite"><input type="checkbox" name="aceite" required>
+          <span>Entendo que o desenho vai sair feio de propósito e autorizo usar minha foto só pra fazer o desenho.</span>
+        </label>
+        <div class="erro-form" id="erro-form" role="alert"></div>
+        <button class="botao" type="submit" id="enviar">Ir para o pagamento · R$ 15</button>
+        <p class="seguranca">🔒 Pagamento processado pelo Mercado Pago (Pix ou cartão).</p>
+      </form>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container">
+      <h2>Perguntas que fazem</h2>
+      <p class="intro">E algumas que deveriam fazer.</p>
+      <div class="faq">
+        <details><summary>Vai ficar feio mesmo?</summary><p>Vai. Olhos esbugalhados, perninhas tortas, pelo arrepiado. Mas ainda dá pra reconhecer que é o seu pet, e é aí que está a graça.</p></details>
+        <details><summary>Em quanto tempo eu recebo?</summary><p>Em até <span class="prazo">2 dias úteis</span> depois do pagamento confirmado. Normalmente é bem mais rápido.</p></details>
+        <details><summary>Qual foto eu mando?</summary><p>Uma em que a carinha apareça bem, com boa luz. Fotos com caretas, língua de fora ou pose esquisita rendem os melhores resultados.</p></details>
+        <details><summary>Tenho dois pets na mesma foto. Pode?</summary><p>Por enquanto é um pet por pedido. Se forem dois, faça dois pedidos.</p></details>
+        <details><summary>E se eu não gostar?</summary><p>Se o desenho não ficar engraçado, chama a gente no Instagram que a gente refaz.</p></details>
+        <details><summary>Como recebo o arquivo?</summary><p>Por e-mail, em alta resolução. Dá uma olhada no spam se não aparecer.</p></details>
+        <details><summary>O que vocês fazem com a minha foto?</summary><p>Usamos só pra criar o seu desenho. Não vendemos nem compartilhamos com ninguém.</p></details>
+        <details><summary>Meu pet vai ficar ofendido?</summary><p>Provavelmente. Mas ele não sabe ler.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p class="marca" style="font-size:1.5rem">Meu Pet <em style="color:var(--rosa);font-style:normal">Tá Feio</em></p>
+      <p>Retratos que ninguém pediu (mas todo mundo quer).<br>
+        <a id="link-insta" href="https://instagram.com/meupettafeio" target="_blank" rel="noopener">@meupettafeio</a></p>
+    </div>
+  </footer>
+
+  <a class="botao flutuante" href="#pedido">Comprar · R$ 15</a>
+
+  <script>
+    const C = window.CONFIG;
+    document.querySelectorAll(".prazo").forEach((el) => (el.textContent = C.PRAZO));
+    const insta = document.getElementById("link-insta");
+    insta.href = "https://instagram.com/" + C.INSTAGRAM; insta.textContent = "@" + C.INSTAGRAM;
+
+    // Esconde o botão flutuante enquanto o formulário está visível
+    const flutuante = document.querySelector(".flutuante");
+    new IntersectionObserver(([e]) => { flutuante.style.visibility = e.isIntersecting ? "hidden" : "visible"; })
+      .observe(document.getElementById("pedido"));
+
+    // Galeria em cartas: a de cima sai pro lado e vai pra baixo da outra
+    document.querySelectorAll(".baralho").forEach((b) => {
+      b.addEventListener("click", () => {
+        const topo = b.querySelector(".carta.em-cima");
+        const baixo = b.querySelector(".carta:not(.em-cima)");
+        topo.classList.remove("em-cima", "saindo");
+        void topo.offsetWidth; // reinicia a animação se clicar rápido
+        topo.classList.add("saindo");
+        baixo.classList.add("em-cima");
+      });
+      b.querySelectorAll(".carta").forEach((c) => c.addEventListener("animationend", () => c.classList.remove("saindo")));
+    });
+
+    const foto = document.getElementById("foto");
+    const preview = document.getElementById("preview");
+    foto.addEventListener("change", () => {
+      const f = foto.files[0];
+      if (f) { preview.src = URL.createObjectURL(f); preview.hidden = false; }
+    });
+
+    if (new URLSearchParams(location.search).get("pagamento") === "falhou") {
+      mostrarErro("O pagamento não foi concluído. Pode tentar de novo.");
+    }
+
+    function mostrarErro(msg) {
+      const box = document.getElementById("erro-form");
+      box.textContent = msg; box.style.display = msg ? "block" : "none";
+    }
+
+    document.getElementById("form-pedido").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const form = ev.target;
+      mostrarErro("");
+      const f = foto.files[0];
+      if (!f) return mostrarErro("Escolha a foto do pet.");
+      if (f.size > 10 * 1024 * 1024) return mostrarErro("A foto pode ter no máximo 10 MB.");
+      if (!form.nome_pet.value.trim()) return mostrarErro("Qual o nome do pet?");
+      if (!form.email.checkValidity() || !form.email.value) return mostrarErro("Confere o e-mail?");
+      if (!form.aceite.checked) return mostrarErro("Marque a caixinha de autorização pra continuar.");
+
+      const botao = document.getElementById("enviar");
+      botao.disabled = true; botao.textContent = "Enviando a foto…";
+      try {
+        const dados = new FormData(form);
+        dados.delete("aceite");
+        const r = await fetch(C.SUPABASE_URL + "/functions/v1/criar-pedido", {
+          method: "POST",
+          headers: { apikey: C.SUPABASE_ANON_KEY },
+          body: dados,
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.pagamento_url) throw new Error(j.erro || "Algo deu errado. Tenta de novo?");
+        botao.textContent = "Indo pro pagamento…";
+        location.href = j.pagamento_url;
+      } catch (e) {
+        mostrarErro(e.message);
+        botao.disabled = false; botao.textContent = "Ir para o pagamento · R$ 15";
+      }
+    });
+  </script>
+</body>
+</html>
