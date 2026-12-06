@@ -32,7 +32,8 @@
     .info, .pedido-card > * { min-width: 0; overflow-wrap: anywhere; }
     [hidden] { display: none !important; }
     .versoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .versoes img { width: 54px; cursor: pointer; }
+    .versoes img { width: 54px; cursor: pointer; opacity: .55; }
+    .versoes img.escolhida { opacity: 1; outline: 3px solid var(--rosa); outline-offset: 2px; }
     #login { max-width: 380px; margin: 80px auto; display: grid; gap: 14px; }
     @media (max-width: 900px) { .pedido-card { grid-template-columns: 1fr; } }
   </style>
@@ -118,7 +119,8 @@
           <div class="desenho">${desenho ? `<img src="${desenho}" alt="desenho">` :
             (p.status === "gerando" || p.status === "pago" ? "⏳ gerando… (~1 min)" : "sem desenho ainda")}</div>
           ${versoes.length > 1 ? `<div class="versoes">${versoes.map((v, i) =>
-            `<img src="${v.url}" title="versão ${i + 1}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}">`).join("")}</div>` : ""}
+            `<img src="${v.url}" title="versão ${i + 1}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
+              class="${v.path === p.desenho_path ? "escolhida" : ""}">`).join("")}</div>` : ""}
         </div>
         <div class="info">
           <p><span class="status s-${p.status}">${p.status.replace("_", " ")}</span></p>
@@ -135,14 +137,16 @@
       const acoes = card.querySelector(".acoes");
       const botao = (txt, cls, fn) => { const b = document.createElement("button"); b.className = "botao " + cls; b.textContent = txt; b.onclick = fn; acoes.appendChild(b); };
 
-      if (p.status === "revisao") botao("✅ Aprovar", "", () => acao("aprovar", p));
+      // Versão na tela: começa na atual; clicar numa miniatura troca. Baixar e Aprovar usam ela.
+      let escolhida = { path: p.desenho_path, url: desenho };
+      if (p.status === "revisao") botao("✅ Aprovar esta versão", "", () => acao("aprovar", p, undefined, escolhida.path));
       if (["revisao", "erro", "aprovado", "pago"].includes(p.status)) {
         const ta = document.createElement("textarea");
         ta.placeholder = "Pedir alteração (ex.: olhos maiores, deixar o rabo mais curto)";
         acoes.appendChild(ta);
         botao("🔁 Gerar de novo", "amarelo", () => acao("regerar", p, ta.value));
       }
-      if (desenho) botao("⬇️ Baixar (fundo branco)", "amarelo", () => baixar(desenho, p));
+      if (desenho) botao("⬇️ Baixar esta versão (fundo branco)", "amarelo", () => baixar(escolhida.url, p));
       if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
       // Dois cliques: o primeiro só arma o botão por 4 s, o segundo confirma.
       const confirmar = (txt, cls, nome) => botao(txt, cls, function () {
@@ -159,17 +163,21 @@
         confirmar("🗑️ Excluir pedido", "perigo", "excluir");
       }
 
-      card.querySelectorAll(".versoes img").forEach((img) => img.onclick = () => { card.querySelector(".desenho img").src = img.src; });
+      card.querySelectorAll(".versoes img").forEach((img) => img.onclick = () => {
+        card.querySelector(".desenho img").src = img.src;
+        escolhida = { path: img.dataset.path, url: img.src };
+        card.querySelectorAll(".versoes img").forEach((o) => o.classList.toggle("escolhida", o === img));
+      });
       lista.appendChild(card);
     }
   }
 
-  async function acao(nome, p, alteracao) {
+  async function acao(nome, p, alteracao, versao) {
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch(C.SUPABASE_URL + "/functions/v1/admin-acao", {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + session.access_token },
-      body: JSON.stringify({ acao: nome, pedido: p.id, alteracao }),
+      body: JSON.stringify({ acao: nome, pedido: p.id, alteracao, versao }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { alert(j.erro || "Falhou"); return carregar(); }
