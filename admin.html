@@ -25,6 +25,7 @@
     .acoes { display: grid; gap: 10px; }
     .acoes .botao { padding: 10px 14px; font-size: .95rem; text-align: center; }
     .info p { margin: 4px 0; }
+    .botao.perigo { background: #fff; color: #c0392b; }
     .info, .pedido-card > * { min-width: 0; overflow-wrap: anywhere; }
     [hidden] { display: none !important; }
     .versoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -139,6 +140,19 @@
       }
       if (desenho) botao("⬇️ Baixar (fundo branco)", "amarelo", () => baixar(desenho, p));
       if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
+      if (p.status === "aguardando_pagamento") {
+        // Dois cliques: o primeiro só arma o botão por 4 s, o segundo exclui.
+        let armado = null;
+        botao("🗑️ Excluir pedido", "perigo", function () {
+          if (!armado) {
+            this.textContent = "Clique de novo pra confirmar";
+            armado = setTimeout(() => { armado = null; this.textContent = "🗑️ Excluir pedido"; }, 4000);
+            return;
+          }
+          clearTimeout(armado); this.disabled = true; this.textContent = "Excluindo…";
+          acao("excluir", p);
+        });
+      }
 
       card.querySelectorAll(".versoes img").forEach((img) => img.onclick = () => { card.querySelector(".desenho img").src = img.src; });
       lista.appendChild(card);
@@ -153,7 +167,7 @@
       body: JSON.stringify({ acao: nome, pedido: p.id, alteracao }),
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return alert(j.erro || "Falhou");
+    if (!r.ok) { alert(j.erro || "Falhou"); return carregar(); }
     if (nome === "regerar") abaAtual = "gerando";
     await carregar();
   }
