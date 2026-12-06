@@ -189,8 +189,8 @@
           this.textContent = "Copiado ✔"; setTimeout(() => this.textContent = "🔗 Copiar link de pagamento", 2500);
         });
         confirmar("⚡ Gerar sem pagamento", "amarelo", "liberar");
-        confirmar("🗑️ Excluir pedido", "perigo", "excluir");
       }
+      confirmar(p.status === "aguardando_pagamento" ? "🗑️ Excluir pedido" : "🗑️ Excluir pedido (não estorna o pagamento)", "perigo", "excluir");
 
       card.querySelectorAll(".versoes img").forEach((img) => img.onclick = () => {
         card.querySelector(".desenho img").src = img.src;
