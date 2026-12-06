@@ -128,6 +128,7 @@
           ${p.observacoes ? `<p>📝 ${esc(p.observacoes)}</p>` : ""}
           ${p.ultima_alteracao ? `<p>🔁 última alteração: ${esc(p.ultima_alteracao)}</p>` : ""}
           ${p.erro ? `<p style="color:#c0392b">⚠️ ${esc(p.erro)}</p>` : ""}
+          ${p.mp_payment_id === "manual" ? `<p>⚡ liberado sem pagamento</p>` : ""}
           <p><small>${new Date(p.criado_em).toLocaleString("pt-BR")} · R$ ${Number(p.valor).toFixed(2)}</small></p>
           <div class="acoes"></div>
         </div>`;
@@ -143,18 +144,19 @@
       }
       if (desenho) botao("⬇️ Baixar (fundo branco)", "amarelo", () => baixar(desenho, p));
       if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
+      // Dois cliques: o primeiro só arma o botão por 4 s, o segundo confirma.
+      const confirmar = (txt, cls, nome) => botao(txt, cls, function () {
+        if (!this.armado) {
+          this.textContent = "Clique de novo pra confirmar";
+          this.armado = setTimeout(() => { this.armado = null; this.textContent = txt; }, 4000);
+          return;
+        }
+        clearTimeout(this.armado); this.disabled = true; this.textContent = "Aguarde…";
+        acao(nome, p);
+      });
       if (p.status === "aguardando_pagamento") {
-        // Dois cliques: o primeiro só arma o botão por 4 s, o segundo exclui.
-        let armado = null;
-        botao("🗑️ Excluir pedido", "perigo", function () {
-          if (!armado) {
-            this.textContent = "Clique de novo pra confirmar";
-            armado = setTimeout(() => { armado = null; this.textContent = "🗑️ Excluir pedido"; }, 4000);
-            return;
-          }
-          clearTimeout(armado); this.disabled = true; this.textContent = "Excluindo…";
-          acao("excluir", p);
-        });
+        confirmar("⚡ Gerar sem pagamento", "amarelo", "liberar");
+        confirmar("🗑️ Excluir pedido", "perigo", "excluir");
       }
 
       card.querySelectorAll(".versoes img").forEach((img) => img.onclick = () => { card.querySelector(".desenho img").src = img.src; });
@@ -171,7 +173,7 @@
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { alert(j.erro || "Falhou"); return carregar(); }
-    if (nome === "regerar") abaAtual = "gerando";
+    if (nome === "regerar" || nome === "liberar") abaAtual = "gerando";
     await carregar();
   }
 
