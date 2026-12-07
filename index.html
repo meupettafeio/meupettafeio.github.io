@@ -61,6 +61,62 @@
     </div>
   </section>
 
+  <section id="motivos">
+    <div class="container">
+      <h2>Por que alguém pagaria por isso?</h2>
+      <p class="intro">Ótima pergunta. Temos quatro respostas.</p>
+      <div class="motivos">
+        <div class="cartao"><div class="emoji">😂</div><h3>Risada garantida</h3><p>Ninguém consegue ficar sério.</p></div>
+        <div class="cartao"><div class="emoji">🎁</div><h3>Presente</h3><p>Pra quem tem tudo, menos isso.</p></div>
+        <div class="cartao"><div class="emoji">📱</div><h3>Feito pra postar</h3><p>Seus stories nunca mais serão os mesmos.</p></div>
+        <div class="cartao"><div class="emoji">🖼️</div><h3>Vai pra parede</h3><p>Imprime, emoldura, assume.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pedido" class="pedido">
+    <div class="container form-wrap">
+      <div class="resumo">
+        <h2 style="text-align:left">Faça seu pedido</h2>
+        <p>Um desenho feio do seu pet, feito a partir da sua foto.</p>
+        <div class="preco"><strong>R$ 15</strong><small>pagamento único</small></div>
+        <ul>
+          <li>Caricatura exclusiva do seu pet</li>
+          <li>Desenho no fundo branco, pronto pra postar</li>
+          <li>Entrega por e-mail e Instagram em até <span class="prazo">2 dias úteis</span></li>
+          <li>Se não ficar engraçado, a gente refaz</li>
+        </ul>
+      </div>
+
+      <form id="form-pedido" class="cartao" novalidate>
+        <label class="upload" id="upload">
+          <input type="file" name="foto" id="foto" accept="image/jpeg,image/png,image/webp" required>
+          <strong>📸 Clique pra escolher a foto do pet</strong><br>
+          <small>JPG, PNG ou WEBP, até 10 MB. Carinha bem visível!</small>
+          <img id="preview" alt="" hidden>
+        </label>
+        <label>Nome do pet
+          <input type="text" name="nome_pet" maxlength="80" required placeholder="Ex.: Bolacha">
+        </label>
+        <label>Seu e-mail <small>é pra onde o desenho vai</small>
+          <input type="email" name="email" maxlength="160" required placeholder="voce@email.com">
+        </label>
+        <label>Seu @ no Instagram <small>opcional, pra gente te marcar ou avisar</small>
+          <input type="text" name="instagram" maxlength="60" placeholder="@seuperfil">
+        </label>
+        <label>Algum detalhe? <small>opcional: coleira, mania, cor que não aparece na foto…</small>
+          <textarea name="observacoes" maxlength="500" placeholder="Ex.: ele tem uma mancha branca no peito que não aparece na foto"></textarea>
+        </label>
+        <label class="aceite"><input type="checkbox" name="aceite" required>
+          <span>Entendo que o desenho vai sair feio de propósito e autorizo usar minha foto só pra fazer o desenho.</span>
+        </label>
+        <div class="erro-form" id="erro-form" role="alert"></div>
+        <button class="botao" type="submit" id="enviar">Ir para o pagamento · R$ 15</button>
+        <p class="seguranca">🔒 Pagamento processado pelo Mercado Pago (Pix ou cartão).</p>
+      </form>
+    </div>
+  </section>
+
   <!-- Galeria: um desenho por pet (nunca duas versões do mesmo pet: entrega que é IA). -->
   <section id="galeria">
     <div class="container">
@@ -131,62 +187,6 @@
           <figcaption class="rabisco">pronta pra brigar com o carteiro</figcaption>
         </figure>
       </div>
-    </div>
-  </section>
-
-  <section id="motivos">
-    <div class="container">
-      <h2>Por que alguém pagaria por isso?</h2>
-      <p class="intro">Ótima pergunta. Temos quatro respostas.</p>
-      <div class="motivos">
-        <div class="cartao"><div class="emoji">😂</div><h3>Risada garantida</h3><p>Ninguém consegue ficar sério.</p></div>
-        <div class="cartao"><div class="emoji">🎁</div><h3>Presente</h3><p>Pra quem tem tudo, menos isso.</p></div>
-        <div class="cartao"><div class="emoji">📱</div><h3>Feito pra postar</h3><p>Seus stories nunca mais serão os mesmos.</p></div>
-        <div class="cartao"><div class="emoji">🖼️</div><h3>Vai pra parede</h3><p>Imprime, emoldura, assume.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="pedido" class="pedido">
-    <div class="container form-wrap">
-      <div class="resumo">
-        <h2 style="text-align:left">Faça seu pedido</h2>
-        <p>Um desenho feio do seu pet, feito a partir da sua foto.</p>
-        <div class="preco"><strong>R$ 15</strong><small>pagamento único</small></div>
-        <ul>
-          <li>Caricatura exclusiva do seu pet</li>
-          <li>Desenho no fundo branco, pronto pra postar</li>
-          <li>Entrega por e-mail e Instagram em até <span class="prazo">2 dias úteis</span></li>
-          <li>Se não ficar engraçado, a gente refaz</li>
-        </ul>
-      </div>
-
-      <form id="form-pedido" class="cartao" novalidate>
-        <label class="upload" id="upload">
-          <input type="file" name="foto" id="foto" accept="image/jpeg,image/png,image/webp" required>
-          <strong>📸 Clique pra escolher a foto do pet</strong><br>
-          <small>JPG, PNG ou WEBP, até 10 MB. Carinha bem visível!</small>
-          <img id="preview" alt="" hidden>
-        </label>
-        <label>Nome do pet
-          <input type="text" name="nome_pet" maxlength="80" required placeholder="Ex.: Bolacha">
-        </label>
-        <label>Seu e-mail <small>é pra onde o desenho vai</small>
-          <input type="email" name="email" maxlength="160" required placeholder="voce@email.com">
-        </label>
-        <label>Seu @ no Instagram <small>opcional, pra gente te marcar ou avisar</small>
-          <input type="text" name="instagram" maxlength="60" placeholder="@seuperfil">
-        </label>
-        <label>Algum detalhe? <small>opcional: coleira, mania, cor que não aparece na foto…</small>
-          <textarea name="observacoes" maxlength="500" placeholder="Ex.: ele tem uma mancha branca no peito que não aparece na foto"></textarea>
-        </label>
-        <label class="aceite"><input type="checkbox" name="aceite" required>
-          <span>Entendo que o desenho vai sair feio de propósito e autorizo usar minha foto só pra fazer o desenho.</span>
-        </label>
-        <div class="erro-form" id="erro-form" role="alert"></div>
-        <button class="botao" type="submit" id="enviar">Ir para o pagamento · R$ 15</button>
-        <p class="seguranca">🔒 Pagamento processado pelo Mercado Pago (Pix ou cartão).</p>
-      </form>
     </div>
   </section>
 
