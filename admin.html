@@ -149,7 +149,7 @@
           <div class="desenho">${desenho ? `<img src="${naTela.url}" alt="desenho">` :
             (p.status === "gerando" || p.status === "pago" ? "⏳ gerando… (~1 min)" : "sem desenho ainda")}</div>
           ${versoes.length > 1 ? `<div class="versoes">${versoes.map((v, i) =>
-            `<img src="${v.url}" title="versão ${i + 1}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
+            `<img src="${v.url}" title="versão ${i + 1}${v.auto ? ' (correção automática)' : ''}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
               class="${v.path === naTela.path ? "escolhida" : ""}">`).join("")}</div>` : ""}
         </div>
         <div class="info">
