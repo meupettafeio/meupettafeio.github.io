@@ -157,8 +157,11 @@ footer .marca { color: var(--tinta); }
   .hero, .form-wrap { grid-template-columns: 1fr; }
   .hero { text-align: center; }
   .hero p.lead { margin-inline: auto; }
-  .passos, .galeria { grid-template-columns: 1fr; }
-  .galeria figure:nth-child(even) { margin-top: 0; }
+  .passos { grid-template-columns: 1fr; }
+  /* celular: 2 por linha pra galeria não virar uma rolagem sem fim */
+  .galeria { grid-template-columns: 1fr 1fr; gap: 30px 16px; }
+  .galeria figure:nth-child(even) { margin-top: 18px; }
+  .galeria figcaption { margin-top: 14px; font-size: 1.15em; line-height: 1.1; }
   .motivos { grid-template-columns: 1fr 1fr; }
   .flutuante { display: block; }
   header.topo .botao { display: none; }
