@@ -6,4 +6,5 @@ window.CONFIG = {
   PRECO: 15,
   PRAZO: "2 dias úteis",
   INSTAGRAM: "meupettafeio",
+  GA_ID: "G-BV093M5SZB", // Google Analytics (público)
 };

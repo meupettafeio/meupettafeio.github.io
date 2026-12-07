@@ -16,6 +16,7 @@
   <link rel="apple-touch-icon" href="img/icone-180.png">
   <link rel="stylesheet" href="estilo.css">
   <script src="config.js"></script>
+  <script src="estatisticas.js"></script>
 </head>
 <body>
   <div class="faixa" aria-hidden="true"><div>
@@ -169,6 +170,7 @@
       <p class="marca" style="font-size:1.5rem">Meu Pet <em style="color:var(--rosa);font-style:normal">Tá Feio</em></p>
       <p>Retratos que ninguém pediu (mas todo mundo quer).<br>
         <a id="link-insta" href="https://instagram.com/meupettafeio" target="_blank" rel="noopener">@meupettafeio</a></p>
+      <p style="font-size:.8rem;opacity:.7">Usamos cookies do Google Analytics só pra contar visitas.</p>
     </div>
   </footer>
 
@@ -238,7 +240,11 @@
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.pagamento_url) throw new Error(j.erro || "Algo deu errado. Tenta de novo?");
         botao.textContent = "Indo pro pagamento…";
-        location.href = j.pagamento_url;
+        // Conta quem chegou no pagamento; espera o envio (até 1 s) antes de sair da página.
+        let foi = false;
+        const ir = () => { if (!foi) { foi = true; location.href = j.pagamento_url; } };
+        gtag("event", "begin_checkout", { currency: "BRL", value: C.PRECO, event_callback: ir });
+        setTimeout(ir, 1000);
       } catch (e) {
         mostrarErro(e.message);
         botao.disabled = false; botao.textContent = "Ir para o pagamento · R$ 15";

@@ -12,6 +12,7 @@
   <link rel="apple-touch-icon" href="img/icone-180.png">
   <link rel="stylesheet" href="estilo.css">
   <script src="config.js"></script>
+  <script src="estatisticas.js"></script>
 </head>
 <body>
   <div class="container" style="max-width:680px;text-align:center;padding:60px 0">
@@ -30,7 +31,12 @@
     document.querySelectorAll(".prazo").forEach((el) => (el.textContent = C.PRAZO));
     const insta = document.getElementById("link-insta");
     insta.href = "https://instagram.com/" + C.INSTAGRAM; insta.textContent = "@" + C.INSTAGRAM;
-    if (new URLSearchParams(location.search).get("pendente")) {
+    const q = new URLSearchParams(location.search);
+    // Venda aprovada: o Mercado Pago volta com o id do pedido; o transaction_id evita contar duas vezes num F5.
+    if (!q.get("pendente") && q.get("external_reference"))
+      gtag("event", "purchase", { transaction_id: q.get("external_reference"), currency: "BRL", value: C.PRECO,
+        items: [{ item_id: "desenho-feio", item_name: "Desenho feio do pet", price: C.PRECO, quantity: 1 }] });
+    if (q.get("pendente")) {
       document.getElementById("titulo").textContent = "Pagamento em processamento";
       document.getElementById("texto").textContent =
         "Assim que o Mercado Pago confirmar o pagamento, seu pedido entra na fila. Você não precisa fazer mais nada.";
