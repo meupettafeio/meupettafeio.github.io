@@ -144,9 +144,9 @@
       const sel = versoes.find((v) => v.path === selecionadas.get(p.id));
       const naTela = sel ? { path: sel.path, url: sel.url } : { path: p.desenho_path, url: desenho };
       card.innerHTML = `
-        <div><img src="${foto}" alt="foto"><small>foto original</small></div>
+        <div><a href="${foto}" target="_blank" title="abrir em tamanho real"><img src="${foto}" alt="foto"></a><small>foto original</small></div>
         <div>
-          <div class="desenho">${desenho ? `<img src="${naTela.url}" alt="desenho">` :
+          <div class="desenho">${desenho ? `<img src="${naTela.url}" alt="desenho" title="abrir em tamanho real" style="cursor:zoom-in">` :
             (p.status === "gerando" || p.status === "pago" ? "⏳ gerando… (~1 min)" : "sem desenho ainda")}</div>
           ${versoes.length > 1 ? `<div class="versoes">${versoes.map((v, i) =>
             `<img src="${v.url}" title="versão ${i + 1}${v.auto ? ' (correção automática)' : ''}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
@@ -183,16 +183,17 @@
         botao("🔁 Desenhar do zero", "", () => acao("regerar", p, ta.value, undefined, true));
       }
       if (desenho) botao("⬇️ Baixar esta versão (fundo branco)", "amarelo", () => baixar(escolhida.url, p));
+      if (versoes.length > 1 && p.status !== "gerando") confirmar("🗑️ Excluir esta versão", "perigo", "excluir_versao", () => escolhida.path);
       if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
       // Dois cliques: o primeiro só arma o botão por 4 s, o segundo confirma.
-      const confirmar = (txt, cls, nome) => botao(txt, cls, function () {
+      const confirmar = (txt, cls, nome, versao) => botao(txt, cls, function () {
         if (!this.armado) {
           this.textContent = "Clique de novo pra confirmar";
           this.armado = setTimeout(() => { this.armado = null; this.textContent = txt; }, 4000);
           return;
         }
         clearTimeout(this.armado); this.disabled = true; this.textContent = "Aguarde…";
-        acao(nome, p);
+        acao(nome, p, undefined, versao === undefined ? undefined : versao());
       });
       if (p.status === "aguardando_pagamento") {
         if (p.mp_preference_id) botao("🔗 Copiar link de pagamento", "", async function () {
@@ -203,6 +204,9 @@
       }
       confirmar(p.status === "aguardando_pagamento" ? "🗑️ Excluir pedido" : "🗑️ Excluir pedido (não estorna o pagamento)", "perigo", "excluir");
 
+      // Clicar no desenho grande abre a versão da tela em tamanho real, em outra aba.
+      const grande = card.querySelector(".desenho img");
+      if (grande) grande.onclick = () => window.open(escolhida.url, "_blank");
       card.querySelectorAll(".versoes img").forEach((img) => img.onclick = () => {
         card.querySelector(".desenho img").src = img.src;
         escolhida = { path: img.dataset.path, url: img.src };
