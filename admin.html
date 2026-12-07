@@ -172,11 +172,11 @@
       if (p.status === "revisao") botao("✅ Aprovar esta versão", "", () => acao("aprovar", p, undefined, escolhida.path));
       if (["revisao", "erro", "aprovado", "pago"].includes(p.status)) {
         const ta = document.createElement("textarea");
-        ta.placeholder = "Pedir alteração (ex.: olhos maiores, deixar o rabo mais curto)";
+        ta.placeholder = "Corrigir a versão da tela (ex.: faltou uma pata de trás). Vazio = desenho novo do zero";
         ta.value = rascunhos.get(p.id) || "";
         ta.oninput = () => rascunhos.set(p.id, ta.value);
         acoes.appendChild(ta);
-        botao("🔁 Gerar de novo", "amarelo", () => acao("regerar", p, ta.value));
+        botao("🔁 Gerar de novo", "amarelo", () => acao("regerar", p, ta.value, escolhida.path));
       }
       if (desenho) botao("⬇️ Baixar esta versão (fundo branco)", "amarelo", () => baixar(escolhida.url, p));
       if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
