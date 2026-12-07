@@ -183,7 +183,6 @@
         botao("🔁 Desenhar do zero", "", () => acao("regerar", p, ta.value, undefined, true));
       }
       if (desenho) botao("⬇️ Baixar esta versão (fundo branco)", "amarelo", () => baixar(escolhida.url, p));
-      if (versoes.length > 1 && p.status !== "gerando") confirmar("🗑️ Excluir esta versão", "perigo", "excluir_versao", () => escolhida.path);
       if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
       // Dois cliques: o primeiro só arma o botão por 4 s, o segundo confirma.
       const confirmar = (txt, cls, nome, versao) => botao(txt, cls, function () {
@@ -202,6 +201,7 @@
         });
         confirmar("⚡ Gerar sem pagamento", "amarelo", "liberar");
       }
+      if (versoes.length > 1 && p.status !== "gerando") confirmar("🗑️ Excluir esta versão", "perigo", "excluir_versao", () => escolhida.path);
       confirmar(p.status === "aguardando_pagamento" ? "🗑️ Excluir pedido" : "🗑️ Excluir pedido (não estorna o pagamento)", "perigo", "excluir");
 
       // Clicar no desenho grande abre a versão da tela em tamanho real, em outra aba.
