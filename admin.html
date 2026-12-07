@@ -172,11 +172,15 @@
       if (p.status === "revisao") botao("✅ Aprovar esta versão", "", () => acao("aprovar", p, undefined, escolhida.path));
       if (["revisao", "erro", "aprovado", "pago"].includes(p.status)) {
         const ta = document.createElement("textarea");
-        ta.placeholder = "Corrigir a versão da tela (ex.: faltou uma pata de trás). Vazio = desenho novo do zero";
+        ta.placeholder = "O que mudar. Detalhe (pata faltando, língua, cor): Corrigir. Pose/patas no lugar errado: Desenhar do zero, dizendo como deve ficar";
         ta.value = rascunhos.get(p.id) || "";
         ta.oninput = () => rascunhos.set(p.id, ta.value);
         acoes.appendChild(ta);
-        botao("🔁 Gerar de novo", "amarelo", () => acao("regerar", p, ta.value, escolhida.path));
+        botao("🩹 Corrigir esta versão", "amarelo", () => {
+          if (!ta.value.trim()) { ta.focus(); ta.placeholder = "Escreva o que corrigir nesta versão"; return; }
+          acao("regerar", p, ta.value, escolhida.path);
+        });
+        botao("🔁 Desenhar do zero", "", () => acao("regerar", p, ta.value, undefined, true));
       }
       if (desenho) botao("⬇️ Baixar esta versão (fundo branco)", "amarelo", () => baixar(escolhida.url, p));
       if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
@@ -209,12 +213,12 @@
     }
   }
 
-  async function acao(nome, p, alteracao, versao) {
+  async function acao(nome, p, alteracao, versao, zero) {
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch(C.SUPABASE_URL + "/functions/v1/admin-acao", {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + session.access_token },
-      body: JSON.stringify({ acao: nome, pedido: p.id, alteracao, versao }),
+      body: JSON.stringify({ acao: nome, pedido: p.id, alteracao, versao, zero }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { alert(j.erro || "Falhou"); return carregar(); }
