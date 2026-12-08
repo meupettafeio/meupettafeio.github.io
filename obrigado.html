@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pedido recebido · Meu Pet Tá Feio</title>
+  <title data-en="Order received · My Pet Is Ugly">Pedido recebido · Meu Pet Tá Feio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;800;900&family=Shrikhand&display=swap" rel="stylesheet">
@@ -12,30 +12,46 @@
   <link rel="apple-touch-icon" href="img/icone-180.png">
   <link rel="stylesheet" href="estilo.css">
   <script src="config.js"></script>
+  <script src="idioma.js"></script>
   <script src="estatisticas.js"></script>
 </head>
 <body>
   <div class="container" style="max-width:680px;text-align:center;padding:60px 0">
-    <a class="marca" href="./">Meu Pet <em>Tá Feio</em></a>
+    <a class="marca" href="./" data-en="My Pet <em>Is Ugly</em>">Meu Pet <em>Tá Feio</em></a>
     <div class="cartao" style="margin-top:30px">
       <div style="font-size:3.5rem">🎨</div>
-      <h1 id="titulo" style="font-size:2.4rem;margin:10px 0">Pagamento confirmado!</h1>
-      <p id="texto">Seu pet já entrou na fila da feiura. Em até <span class="prazo">2 dias úteis</span> o desenho chega no seu e-mail (olha o spam também).</p>
-      <p class="rabisco">ele não faz ideia do que vem por aí</p>
-      <p>Dúvidas? Chama no Instagram <a id="link-insta" href="#" target="_blank" rel="noopener"></a>.</p>
-      <a class="botao amarelo" href="./">Voltar pro site</a>
+      <h1 id="titulo" style="font-size:2.4rem;margin:10px 0" data-en="Payment confirmed!">Pagamento confirmado!</h1>
+      <p id="texto" data-en="Your pet just got in line to be uglified. Within <span class=&quot;prazo&quot;></span> the drawing will land in your inbox (check spam too).">Seu pet já entrou na fila da feiura. Em até <span class="prazo">2 dias úteis</span> o desenho chega no seu e-mail (olha o spam também).</p>
+      <p class="rabisco" data-en="they have no idea what's coming">ele não faz ideia do que vem por aí</p>
+      <p><span data-en="Questions? Message us on Instagram">Dúvidas? Chama no Instagram</span> <a id="link-insta" href="#" target="_blank" rel="noopener"></a>.</p>
+      <a class="botao amarelo" href="./" data-en="Back to the site">Voltar pro site</a>
     </div>
   </div>
   <script>
     const C = window.CONFIG;
-    document.querySelectorAll(".prazo").forEach((el) => (el.textContent = C.PRAZO));
-    const insta = document.getElementById("link-insta");
-    insta.href = "https://instagram.com/" + C.INSTAGRAM; insta.textContent = "@" + C.INSTAGRAM;
+    const t = IDIOMA.t;
+    IDIOMA.aoTrocar(() => {
+      document.querySelectorAll(".prazo").forEach((el) => (el.textContent = t(C.PRAZO, C.PRAZO_EN)));
+      const insta = document.getElementById("link-insta"), arroba = t(C.INSTAGRAM, C.INSTAGRAM_EN);
+      insta.href = "https://instagram.com/" + arroba; insta.textContent = "@" + arroba;
+    });
+    IDIOMA.aplicar();
     const q = new URLSearchParams(location.search);
-    // Venda aprovada: o Mercado Pago volta com o id do pedido; o transaction_id evita contar duas vezes num F5.
-    if (!q.get("pendente") && q.get("external_reference"))
-      gtag("event", "purchase", { transaction_id: q.get("external_reference"), currency: "BRL", value: C.PRECO,
-        items: [{ item_id: "desenho-feio", item_name: "Desenho feio do pet", price: C.PRECO, quantity: 1 }] });
+    const venda = (id, moeda, valor) => gtag("event", "purchase", { transaction_id: id, currency: moeda, value: valor,
+      items: [{ item_id: "desenho-feio", item_name: "Desenho feio do pet", price: valor, quantity: 1 }] });
+
+    if (q.get("session_id") && q.get("pedido")) {
+      // Volta da Stripe (site em inglês). Avisa o servidor na hora, sem esperar o webhook: ele confere a sessão
+      // direto na Stripe e só então manda gerar o desenho (se o webhook chegar antes, não gera duas vezes).
+      venda(q.get("pedido"), "USD", C.PRECO_EN);
+      fetch(C.SUPABASE_URL + "/functions/v1/stripe-webhook", {
+        method: "POST", headers: { apikey: C.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: q.get("session_id") }),
+      }).catch(() => {});
+    } else if (!q.get("pendente") && q.get("external_reference")) {
+      // Venda aprovada no Mercado Pago: volta com o id do pedido; o transaction_id evita contar duas vezes num F5.
+      venda(q.get("external_reference"), "BRL", C.PRECO);
+    }
     if (q.get("pendente")) {
       document.getElementById("titulo").textContent = "Pagamento em processamento";
       document.getElementById("texto").textContent =

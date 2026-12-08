@@ -23,6 +23,10 @@
     .pedido-card img { border-radius: 10px; border: 2px solid var(--tinta); background: #fff; width: 100%; }
     .desenho { background: #fff; min-height: 200px; display: grid; place-items: center; border-radius: 10px; border: 2px dashed #bbb; text-align: center; color: var(--cinza); }
     .status { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 900; font-size: .85rem; border: 2px solid var(--tinta); }
+    /* de onde veio o dinheiro: R$ (Mercado Pago, site em português) ou US$ (Stripe, site em inglês) */
+    .moeda { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 900; font-size: .85rem; border: 2px solid var(--tinta); }
+    .moeda.brl { background: #d7f5e6; }
+    .moeda.usd { background: #cfe0ff; }
     .s-aguardando_pagamento { background: #eee; } .s-pago, .s-gerando { background: var(--amarelo); }
     .s-revisao { background: var(--rosa); color: #fff; } .s-aprovado { background: var(--verde); } .s-entregue { background: #cfe8ff; } .s-erro { background: #c0392b; color: #fff; }
     .acoes { display: grid; gap: 10px; }
@@ -37,7 +41,8 @@
     #login { max-width: 380px; margin: 80px auto; display: grid; gap: 14px; }
     #novo { display: grid; gap: 12px; margin-bottom: 22px; }
     #novo .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    #novo input, #novo textarea { width: 100%; }
+    #novo input, #novo textarea, #novo select { width: 100%; }
+    #novo select { font: inherit; padding: 8px 10px; border: 2px solid var(--tinta); border-radius: 10px; background: #fff; }
     #novo-ok { background: #fff; border: 2px dashed var(--verde); border-radius: 12px; padding: 12px; }
     #novo-ok textarea { min-height: 110px; }
     @media (max-width: 900px) { .pedido-card { grid-template-columns: 1fr; } }
@@ -64,6 +69,10 @@
       <h3 style="margin:0">Pedido que chegou pelo Instagram</h3>
       <p style="margin:0">Suba a foto que o cliente mandou no Direct. Sai um link de pagamento pra colar na conversa;
         quando ele pagar, o desenho é gerado sozinho, igual pedido do site.</p>
+      <label>Conta <select name="idioma">
+        <option value="pt">@meupettafeio · R$ 15 (Mercado Pago: Pix ou cartão)</option>
+        <option value="en">@mypetisugly · US$ 7 (Stripe: cartão; o link vale 24 h)</option>
+      </select></label>
       <label>Foto do pet <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required></label>
       <div class="linha">
         <label>Nome do pet <input name="nome_pet" required maxlength="80"></label>
@@ -153,7 +162,8 @@
               class="${v.path === naTela.path ? "escolhida" : ""}">`).join("")}</div>` : ""}
         </div>
         <div class="info">
-          <p><span class="status s-${p.status}">${p.status.replace("_", " ")}</span></p>
+          <p><span class="status s-${p.status}">${p.status.replace("_", " ")}</span>
+            ${p.moeda === "USD" ? `<span class="moeda usd">US$ · Stripe · inglês</span>` : `<span class="moeda brl">R$ · Mercado Pago</span>`}</p>
           <p><b>${esc(p.nome_pet)}</b></p>
           ${p.email ? `<p>✉️ <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></p>` : ""}
           ${p.instagram ? `<p>📷 <a href="https://instagram.com/${esc(p.instagram)}" target="_blank">@${esc(p.instagram)}</a></p>` : ""}
@@ -161,7 +171,7 @@
           ${p.ultima_alteracao ? `<p>🔁 última alteração: ${esc(p.ultima_alteracao)}</p>` : ""}
           ${p.erro ? `<p style="color:#c0392b">⚠️ ${esc(p.erro)}</p>` : ""}
           ${p.mp_payment_id === "manual" ? `<p>⚡ liberado sem pagamento</p>` : ""}
-          <p><small>${new Date(p.criado_em).toLocaleString("pt-BR")} · R$ ${Number(p.valor).toFixed(2)}</small></p>
+          <p><small>${new Date(p.criado_em).toLocaleString("pt-BR")} · ${p.moeda === "USD" ? "US$" : "R$"} ${Number(p.valor).toFixed(2)}</small></p>
           <div class="acoes"></div>
         </div>`;
       const acoes = card.querySelector(".acoes");
@@ -238,7 +248,7 @@
     const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
     const a = document.createElement("a");
-    a.download = `meupettafeio-${p.nome_pet.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.id.slice(0, 6)}.png`;
+    a.download = `${p.idioma === "en" ? "mypetisugly" : "meupettafeio"}-${p.nome_pet.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.id.slice(0, 6)}.png`;
     a.href = c.toDataURL("image/png"); a.click();
   }
 
@@ -259,11 +269,17 @@
       const r = await fetch(C.SUPABASE_URL + "/functions/v1/criar-pedido", { method: "POST", headers: { apikey: C.SUPABASE_ANON_KEY }, body: dados });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.pagamento_url) throw new Error(j.erro || "Falhou");
-      document.getElementById("novo-msg").value =
-        `Recebi a foto! 🖍️ Pra fechar o pedido do desenho de ${dados.get("nome_pet")} é só pagar por aqui (R$ 15, Pix ou cartão):
+      document.getElementById("novo-msg").value = dados.get("idioma") === "en"
+        ? `Got the photo! 🖍️ To lock in ${dados.get("nome_pet")}'s ugly drawing, just pay here ($7, card; the link is good for 24 hours):
+${j.pagamento_url}
+
+As soon as the payment goes through I'll get started, and within 2 business days I'll send you the drawing right here in DMs 😉`
+        : `Recebi a foto! 🖍️ Pra fechar o pedido do desenho de ${dados.get("nome_pet")} é só pagar por aqui (R$ 15, Pix ou cartão):
 ${j.pagamento_url}
 
 Assim que cair o pagamento eu começo, e em até 2 dias úteis te mando o desenho aqui no Direct 😉`;
+      if (j.teste) document.getElementById("novo-msg").value =
+        "⚠️ STRIPE EM MODO TESTE (cartão de teste, não cobra de verdade)\n\n" + document.getElementById("novo-msg").value;
       ok.hidden = false;
       novo.querySelectorAll("input, textarea:not(#novo-msg)").forEach((el) => el.value = "");
       abaAtual = "aguardando_pagamento"; await carregar();

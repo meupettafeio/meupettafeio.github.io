@@ -6,5 +6,9 @@ window.CONFIG = {
   PRECO: 15,
   PRAZO: "2 dias úteis",
   INSTAGRAM: "meupettafeio",
+  // Site em inglês (My Pet Is Ugly, idioma.js): preço em dólar, pago pela Stripe.
+  PRECO_EN: 7,
+  PRAZO_EN: "2 business days",
+  INSTAGRAM_EN: "mypetisugly",
   GA_ID: "G-BV093M5SZB", // Google Analytics (público)
 };
