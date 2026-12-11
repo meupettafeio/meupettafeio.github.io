@@ -98,10 +98,11 @@
   const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
 
   const ABAS = [
-    ["revisao", "Para revisar"], ["gerando", "Gerando"], ["pago", "Pagos"], ["aprovado", "Aprovados (entregar)"],
+    ["pago", "Pagos (desenhar)"], ["revisao", "Para revisar"], ["gerando", "Gerando"], ["aprovado", "Aprovados (entregar)"],
     ["erro", "Com erro"], ["entregue", "Entregues"], ["aguardando_pagamento", "Sem pagamento"],
   ];
-  let abaAtual = "revisao";
+  // Pedido pago não gera sozinho (desde 11/12/2026): fica em "Pagos" até o dono escrever a piada e clicar Desenhar.
+  let abaAtual = null;
   let pedidos = [];
   const urls = new Map();
   // Sobrevivem à atualização automática da lista: texto de alteração e miniatura escolhida, por pedido.
@@ -121,6 +122,7 @@
     const { data, error } = await sb.from("pedidos").select("*").order("criado_em", { ascending: false }).limit(300);
     if (error) { alert("Erro ao carregar: " + error.message); return; }
     pedidos = data;
+    if (!abaAtual) abaAtual = pedidos.some((p) => p.status === "pago") ? "pago" : "revisao";
     desenharAbas(); await desenharLista();
   }
 
@@ -169,7 +171,7 @@
         <div><a href="${foto}" target="_blank" title="abrir em tamanho real"><img src="${foto}" alt="foto"></a><small>foto original</small></div>
         <div>
           <div class="desenho">${desenho ? `<img src="${naTela.url}" alt="desenho" title="abrir em tamanho real" style="cursor:zoom-in">` :
-            (p.status === "gerando" || p.status === "pago" ? "⏳ gerando… (~1 min)" : "sem desenho ainda")}</div>
+            (p.status === "gerando" ? "⏳ gerando… (~1 min)" : p.status === "pago" ? "💰 pago, falta desenhar: escreva a piada aí do lado e clique 🎨 Desenhar" : "sem desenho ainda")}</div>
           ${versoes.length > 1 ? `<div class="versoes">${versoes.map((v, i) =>
             `<img src="${v.url}" title="versão ${i + 1}${v.auto ? ' (correção automática)' : ''}${v.custo != null ? ' · US$ ' + Number(v.custo).toFixed(3) : ''}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
               class="${v.path === naTela.path ? "escolhida" : ""}">`).join("")}</div>` : ""}
@@ -196,15 +198,16 @@
       if (p.status === "revisao") botao("✅ Aprovar esta versão", "", () => acao("aprovar", p, undefined, escolhida.path));
       if (["revisao", "erro", "aprovado", "pago"].includes(p.status)) {
         const ta = document.createElement("textarea");
-        ta.placeholder = "O que mudar. Detalhe (pata faltando, língua, cor): Corrigir. Pose/patas no lugar errado: Desenhar do zero, dizendo como deve ficar";
+        ta.placeholder = desenho ? "O que mudar. Detalhe (pata faltando, língua, cor): Corrigir. Pose/patas no lugar errado: Desenhar do zero, dizendo como deve ficar"
+          : "A piada do desenho: o traço marcante, o exagero, a cara, a pose. Vazio = o diretor de piada escolhe sozinho";
         ta.value = rascunhos.get(p.id) || "";
         ta.oninput = () => rascunhos.set(p.id, ta.value);
         acoes.appendChild(ta);
-        botao("🩹 Corrigir esta versão", "amarelo", () => {
+        if (desenho) botao("🩹 Corrigir esta versão", "amarelo", () => {
           if (!ta.value.trim()) { ta.focus(); ta.placeholder = "Escreva o que corrigir nesta versão"; return; }
           acao("regerar", p, ta.value, escolhida.path);
         });
-        botao("🔁 Desenhar do zero", "", () => acao("regerar", p, ta.value, undefined, true));
+        botao(desenho ? "🔁 Desenhar do zero" : "🎨 Desenhar", "", () => acao("regerar", p, ta.value, undefined, true));
       }
       if (desenho) botao("⬇️ Baixar esta versão (fundo branco)", "amarelo", () => baixar(escolhida.url, p));
       if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
@@ -223,7 +226,7 @@
           await navigator.clipboard.writeText(linkPagamento(p.mp_preference_id));
           this.textContent = "Copiado ✔"; setTimeout(() => this.textContent = "🔗 Copiar link de pagamento", 2500);
         });
-        confirmar("⚡ Gerar sem pagamento", "amarelo", "liberar");
+        confirmar("💰 Marcar como pago (Pix direto)", "amarelo", "liberar");
       }
       if (versoes.length > 1 && p.status !== "gerando") confirmar("🗑️ Excluir esta versão", "perigo", "excluir_versao", () => escolhida.path);
       confirmar(p.status === "aguardando_pagamento" ? "🗑️ Excluir pedido" : "🗑️ Excluir pedido (não estorna o pagamento)", "perigo", "excluir");
@@ -251,7 +254,8 @@
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { alert(j.erro || "Falhou"); return carregar(); }
     rascunhos.delete(p.id); selecionadas.delete(p.id);
-    if (nome === "regerar" || nome === "liberar") abaAtual = "gerando";
+    if (nome === "regerar") abaAtual = "gerando";
+    if (nome === "liberar") abaAtual = "pago";
     await carregar();
   }
 
