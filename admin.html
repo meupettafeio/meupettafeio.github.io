@@ -139,6 +139,19 @@
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // Gasto na OpenAI: custo_usd (soma de todas as gerações, até das versões excluídas). Versões de antes de 11/12/2026
+  // não têm custo salvo: aparecem como "sem registro".
+  function custoTexto(p) {
+    const vs = p.versoes || [];
+    const sem = vs.filter((v) => v.custo == null).length;
+    if (!vs.length && !Number(p.custo_usd)) return "";
+    const total = Number(p.custo_usd || 0);
+    const partes = [];
+    if (total || !sem) partes.push(`US$ ${total.toFixed(2)}`);
+    if (sem) partes.push(`${sem} ${sem > 1 ? "versões" : "versão"} sem registro`);
+    return `<p title="gasto na API pra gerar este desenho">💸 custo: ${partes.join(" + ")}</p>`;
+  }
+
   async function desenharLista() {
     const lista = document.getElementById("lista");
     const doStatus = pedidos.filter((p) => p.status === abaAtual);
@@ -158,7 +171,7 @@
           <div class="desenho">${desenho ? `<img src="${naTela.url}" alt="desenho" title="abrir em tamanho real" style="cursor:zoom-in">` :
             (p.status === "gerando" || p.status === "pago" ? "⏳ gerando… (~1 min)" : "sem desenho ainda")}</div>
           ${versoes.length > 1 ? `<div class="versoes">${versoes.map((v, i) =>
-            `<img src="${v.url}" title="versão ${i + 1}${v.auto ? ' (correção automática)' : ''}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
+            `<img src="${v.url}" title="versão ${i + 1}${v.auto ? ' (correção automática)' : ''}${v.custo != null ? ' · US$ ' + Number(v.custo).toFixed(3) : ''}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
               class="${v.path === naTela.path ? "escolhida" : ""}">`).join("")}</div>` : ""}
         </div>
         <div class="info">
@@ -171,6 +184,7 @@
           ${p.ultima_alteracao ? `<p>🔁 última alteração: ${esc(p.ultima_alteracao)}</p>` : ""}
           ${p.erro ? `<p style="color:#c0392b">⚠️ ${esc(p.erro)}</p>` : ""}
           ${p.mp_payment_id === "manual" ? `<p>⚡ liberado sem pagamento</p>` : ""}
+          ${custoTexto(p)}
           <p><small>${new Date(p.criado_em).toLocaleString("pt-BR")} · ${p.moeda === "USD" ? "US$" : "R$"} ${Number(p.valor).toFixed(2)}</small></p>
           <div class="acoes"></div>
         </div>`;
