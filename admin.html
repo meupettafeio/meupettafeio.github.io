@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Meu Pet Tá Feio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;800;900&family=Shrikhand&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="img/icone-512.png">
+  <link rel="apple-touch-icon" href="img/icone-180.png">
+  <link rel="stylesheet" href="estilo.css">
+  <script src="config.js"></script>
+  <style>
+    body { font-size: 16px; }
+    .barra { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 18px 0; }
+    .abas { display: flex; gap: 8px; flex-wrap: wrap; }
+    .aba { border: 2px solid var(--tinta); background: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 800; cursor: pointer; }
+    .aba.ativa { background: var(--tinta); color: var(--amarelo); }
+    .aba b { background: var(--rosa); color: #fff; border-radius: 999px; padding: 0 7px; margin-left: 4px; font-size: .8em; }
+    .lista { display: grid; gap: 22px; padding-bottom: 60px; }
+    .pedido-card { display: grid; grid-template-columns: 200px 1fr 300px; gap: 20px; align-items: start; }
+    .pedido-card img { border-radius: 10px; border: 2px solid var(--tinta); background: #fff; width: 100%; }
+    .desenho { background: #fff; min-height: 200px; display: grid; place-items: center; border-radius: 10px; border: 2px dashed #bbb; text-align: center; color: var(--cinza); }
+    .status { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 900; font-size: .85rem; border: 2px solid var(--tinta); }
+    /* de onde veio o dinheiro: R$ (Mercado Pago, site em português) ou US$ (Stripe, site em inglês) */
+    .moeda { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 900; font-size: .85rem; border: 2px solid var(--tinta); }
+    .moeda.brl { background: #d7f5e6; }
+    .moeda.usd { background: #cfe0ff; }
+    .s-aguardando_pagamento { background: #eee; } .s-pago, .s-gerando { background: var(--amarelo); }
+    .s-revisao { background: var(--rosa); color: #fff; } .s-aprovado { background: var(--verde); } .s-entregue { background: #cfe8ff; } .s-erro { background: #c0392b; color: #fff; }
+    .acoes { display: grid; gap: 10px; }
+    .acoes .botao { padding: 10px 14px; font-size: .95rem; text-align: center; }
+    .info p { margin: 4px 0; }
+    .botao.perigo { background: #fff; color: #c0392b; }
+    .info, .pedido-card > * { min-width: 0; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    .versoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .versoes img { width: 54px; cursor: pointer; opacity: .55; }
+    .versoes img.escolhida { opacity: 1; outline: 3px solid var(--rosa); outline-offset: 2px; }
+    #login { max-width: 380px; margin: 80px auto; display: grid; gap: 14px; }
+    #novo { display: grid; gap: 12px; margin-bottom: 22px; }
+    #novo .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    #novo input, #novo textarea, #novo select { width: 100%; }
+    #novo select { font: inherit; padding: 8px 10px; border: 2px solid var(--tinta); border-radius: 10px; background: #fff; }
+    #novo-ok { background: #fff; border: 2px dashed var(--verde); border-radius: 12px; padding: 12px; }
+    #novo-ok textarea { min-height: 110px; }
+    @media (max-width: 900px) { .pedido-card { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="container">
+  <form id="login" class="cartao" hidden>
+    <h2 style="margin:0">Admin</h2>
+    <label>E-mail <input type="email" id="l-email" required></label>
+    <label>Senha <input type="password" id="l-senha" required style="font:inherit;padding:12px 14px;border:var(--borda);border-radius:12px"></label>
+    <button class="botao" type="submit">Entrar</button>
+    <p id="l-erro" style="color:#c0392b;margin:0"></p>
+  </form>
+
+  <div id="painel" hidden>
+    <div class="barra">
+      <span class="marca">Meu Pet <em>Tá Feio</em> · admin</span>
+      <div class="abas" id="abas"></div>
+      <button class="aba" id="abrir-novo">➕ Pedido do Direct</button>
+      <button class="aba" id="sair">Sair</button>
+    </div>
+    <form id="novo" class="cartao" hidden>
+      <h3 style="margin:0">Pedido que chegou pelo Instagram</h3>
+      <p style="margin:0">Suba a foto que o cliente mandou no Direct. Sai um link de pagamento pra colar na conversa;
+        quando ele pagar, o pedido aparece em "Pagos", igual pedido do site.</p>
+      <label>Conta <select name="idioma">
+        <option value="pt">@meupettafeio · R$ 15 (Mercado Pago: Pix ou cartão)</option>
+        <option value="en">@mypetisugly · US$ 7 (Stripe: cartão; o link vale 24 h)</option>
+      </select></label>
+      <label>Foto do pet <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required></label>
+      <div class="linha">
+        <label>Nome do pet <input name="nome_pet" required maxlength="80"></label>
+        <label>@ do cliente <input name="instagram" required maxlength="60" placeholder="@fulano"></label>
+      </div>
+      <label>Detalhes (opcional) <textarea name="observacoes" maxlength="500" placeholder="o que o cliente pediu de especial"></textarea></label>
+      <label>E-mail do cliente (opcional) <input name="email" type="email" maxlength="160"></label>
+      <button class="botao" type="submit">Criar pedido e gerar link de pagamento</button>
+      <p id="novo-erro" style="color:#c0392b;margin:0"></p>
+      <div id="novo-ok" hidden>
+        <p style="margin:0 0 8px"><b>Pronto!</b> Mensagem pra colar no Direct:</p>
+        <textarea id="novo-msg" readonly></textarea>
+        <button class="botao amarelo" type="button" id="novo-copiar">📋 Copiar mensagem</button>
+      </div>
+    </form>
+    <div class="lista" id="lista"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  const C = window.CONFIG;
+  const sb = createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+
+  const ABAS = [
+    ["pago", "Pagos (desenhar)"], ["revisao", "Para revisar"], ["gerando", "Gerando"], ["aprovado", "Aprovados (entregar)"],
+    ["erro", "Com erro"], ["entregue", "Entregues"], ["aguardando_pagamento", "Sem pagamento"],
+  ];
+  let abaAtual = null;
+  let pedidos = [];
+  const urls = new Map();
+  // Sobrevivem à atualização automática da lista: texto de alteração e miniatura escolhida, por pedido.
+  const rascunhos = new Map();
+  const selecionadas = new Map();
+
+  async function urlAssinada(bucket, path) {
+    const k = bucket + "/" + path;
+    if (!urls.has(k)) {
+      const { data } = await sb.storage.from(bucket).createSignedUrl(path, 3600);
+      urls.set(k, data?.signedUrl || "");
+    }
+    return urls.get(k);
+  }
+
+  async function carregar() {
+    const { data, error } = await sb.from("pedidos").select("*").order("criado_em", { ascending: false }).limit(300);
+    if (error) { alert("Erro ao carregar: " + error.message); return; }
+    pedidos = data;
+    if (!abaAtual) abaAtual = pedidos.some((p) => p.status === "pago") ? "pago" : "revisao";
+    desenharAbas(); await desenharLista();
+  }
+
+  function desenharAbas() {
+    const el = document.getElementById("abas");
+    el.innerHTML = "";
+    for (const [st, nome] of ABAS) {
+      const n = pedidos.filter((p) => p.status === st).length;
+      const b = document.createElement("button");
+      b.className = "aba" + (st === abaAtual ? " ativa" : "");
+      b.innerHTML = nome + (n ? ` <b>${n}</b>` : "");
+      b.onclick = () => { abaAtual = st; desenharAbas(); desenharLista(); };
+      el.appendChild(b);
+    }
+  }
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function custoTexto(p) {
+    const vs = p.versoes || [];
+    const sem = vs.filter((v) => v.custo == null).length;
+    if (!vs.length && !Number(p.custo_usd)) return "";
+    const total = Number(p.custo_usd || 0);
+    const partes = [];
+    if (total || !sem) partes.push(`US$ ${total.toFixed(2)}`);
+    if (sem) partes.push(`${sem} ${sem > 1 ? "versões" : "versão"} sem registro`);
+    return `<p title="custo deste desenho">💸 custo: ${partes.join(" + ")}</p>`;
+  }
+
+  async function desenharLista() {
+    const lista = document.getElementById("lista");
+    const doStatus = pedidos.filter((p) => p.status === abaAtual);
+    if (!doStatus.length) { lista.innerHTML = `<p class="cartao" style="text-align:center">Nada por aqui. 🐾</p>`; return; }
+    lista.innerHTML = "";
+    for (const p of doStatus) {
+      const card = document.createElement("div");
+      card.className = "cartao pedido-card";
+      const foto = await urlAssinada("fotos", p.foto_path);
+      const desenho = p.desenho_path ? await urlAssinada("desenhos", p.desenho_path) : "";
+      const versoes = await Promise.all((p.versoes || []).map(async (v) => ({ ...v, url: await urlAssinada("desenhos", v.path) })));
+      const sel = versoes.find((v) => v.path === selecionadas.get(p.id));
+      const naTela = sel ? { path: sel.path, url: sel.url } : { path: p.desenho_path, url: desenho };
+      card.innerHTML = `
+        <div><a href="${foto}" target="_blank" title="abrir em tamanho real"><img src="${foto}" alt="foto"></a><small>foto original</small></div>
+        <div>
+          <div class="desenho">${desenho ? `<img src="${naTela.url}" alt="desenho" title="abrir em tamanho real" style="cursor:zoom-in">` :
+            (p.status === "gerando" ? "⏳ gerando… (~1 min)" : p.status === "pago" ? "💰 pago, falta desenhar: escreva a piada aí do lado e clique 🎨 Desenhar" : "sem desenho ainda")}</div>
+          ${versoes.length > 1 ? `<div class="versoes">${versoes.map((v, i) =>
+            `<img src="${v.url}" title="versão ${i + 1}${v.auto ? ' (correção)' : ''}${v.custo != null ? ' · US$ ' + Number(v.custo).toFixed(3) : ''}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
+              class="${v.path === naTela.path ? "escolhida" : ""}">`).join("")}</div>` : ""}
+        </div>
+        <div class="info">
+          <p><span class="status s-${p.status}">${p.status.replace("_", " ")}</span>
+            ${p.moeda === "USD" ? `<span class="moeda usd">US$ · Stripe · inglês</span>` : `<span class="moeda brl">R$ · Mercado Pago</span>`}</p>
+          <p><b>${esc(p.nome_pet)}</b></p>
+          ${p.email ? `<p>✉️ <a href="mailto:${esc(p.email)}">${esc(p.email)}</a></p>` : ""}
+          ${p.instagram ? `<p>📷 <a href="https://instagram.com/${esc(p.instagram)}" target="_blank">@${esc(p.instagram)}</a></p>` : ""}
+          ${p.observacoes ? `<p>📝 ${esc(p.observacoes)}</p>` : ""}
+          ${p.ultima_alteracao ? `<p>🔁 última alteração: ${esc(p.ultima_alteracao)}</p>` : ""}
+          ${p.erro ? `<p style="color:#c0392b">⚠️ ${esc(p.erro)}</p>` : ""}
+          ${p.mp_payment_id === "manual" ? `<p>⚡ liberado sem pagamento</p>` : ""}
+          ${custoTexto(p)}
+          <p><small>${new Date(p.criado_em).toLocaleString("pt-BR")} · ${p.moeda === "USD" ? "US$" : "R$"} ${Number(p.valor).toFixed(2)}</small></p>
+          <div class="acoes"></div>
+        </div>`;
+      const acoes = card.querySelector(".acoes");
+      const botao = (txt, cls, fn) => { const b = document.createElement("button"); b.className = "botao " + cls; b.textContent = txt; b.onclick = fn; acoes.appendChild(b); };
+
+      // Versão na tela: começa na atual; clicar numa miniatura troca. Baixar e Aprovar usam ela.
+      let escolhida = naTela;
+      if (p.status === "revisao") botao("✅ Aprovar esta versão", "", () => acao("aprovar", p, undefined, escolhida.path));
+      if (["revisao", "erro", "aprovado", "pago"].includes(p.status)) {
+        const ta = document.createElement("textarea");
+        ta.placeholder = desenho ? "O que mudar. Detalhe (pata faltando, língua, cor): Corrigir. Pose/patas no lugar errado: Desenhar do zero, dizendo como deve ficar"
+          : "A piada do desenho: o traço marcante, o exagero, a cara, a pose. Vazio = desenho livre";
+        ta.value = rascunhos.get(p.id) || "";
+        ta.oninput = () => rascunhos.set(p.id, ta.value);
+        acoes.appendChild(ta);
+        if (desenho) botao("🩹 Corrigir esta versão", "amarelo", () => {
+          if (!ta.value.trim()) { ta.focus(); ta.placeholder = "Escreva o que corrigir nesta versão"; return; }
+          acao("regerar", p, ta.value, escolhida.path);
+        });
+        botao(desenho ? "🔁 Desenhar do zero" : "🎨 Desenhar", "", () => acao("regerar", p, ta.value, undefined, true));
+      }
+      if (desenho) botao("⬇️ Baixar esta versão (fundo branco)", "amarelo", () => baixar(escolhida.url, p));
+      if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
+      // Dois cliques: o primeiro só arma o botão por 4 s, o segundo confirma.
+      const confirmar = (txt, cls, nome, versao) => botao(txt, cls, function () {
+        if (!this.armado) {
+          this.textContent = "Clique de novo pra confirmar";
+          this.armado = setTimeout(() => { this.armado = null; this.textContent = txt; }, 4000);
+          return;
+        }
+        clearTimeout(this.armado); this.disabled = true; this.textContent = "Aguarde…";
+        acao(nome, p, undefined, versao === undefined ? undefined : versao());
+      });
+      if (p.status === "aguardando_pagamento") {
+        if (p.mp_preference_id) botao("🔗 Copiar link de pagamento", "", async function () {
+          await navigator.clipboard.writeText(linkPagamento(p.mp_preference_id));
+          this.textContent = "Copiado ✔"; setTimeout(() => this.textContent = "🔗 Copiar link de pagamento", 2500);
+        });
+        confirmar("💰 Marcar como pago (Pix direto)", "amarelo", "liberar");
+      }
+      if (versoes.length > 1 && p.status !== "gerando") confirmar("🗑️ Excluir esta versão", "perigo", "excluir_versao", () => escolhida.path);
+      confirmar(p.status === "aguardando_pagamento" ? "🗑️ Excluir pedido" : "🗑️ Excluir pedido (não estorna o pagamento)", "perigo", "excluir");
+
+      // Clicar no desenho grande abre a versão da tela em tamanho real, em outra aba.
+      const grande = card.querySelector(".desenho img");
+      if (grande) grande.onclick = () => window.open(escolhida.url, "_blank");
+      card.querySelectorAll(".versoes img").forEach((img) => img.onclick = () => {
+        card.querySelector(".desenho img").src = img.src;
+        escolhida = { path: img.dataset.path, url: img.src };
+        selecionadas.set(p.id, img.dataset.path);
+        card.querySelectorAll(".versoes img").forEach((o) => o.classList.toggle("escolhida", o === img));
+      });
+      lista.appendChild(card);
+    }
+  }
+
+  async function acao(nome, p, alteracao, versao, zero) {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(C.SUPABASE_URL + "/functions/v1/admin-acao", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: "Bearer " + session.access_token },
+      body: JSON.stringify({ acao: nome, pedido: p.id, alteracao, versao, zero }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { alert(j.erro || "Falhou"); return carregar(); }
+    rascunhos.delete(p.id); selecionadas.delete(p.id);
+    if (nome === "regerar") abaAtual = "gerando";
+    if (nome === "liberar") abaAtual = "pago";
+    await carregar();
+  }
+
+  // O desenho vem com fundo transparente; aqui aplicamos branco antes de baixar.
+  async function baixar(url, p) {
+    const img = new Image(); img.crossOrigin = "anonymous"; img.src = url;
+    await img.decode();
+    const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
+    const a = document.createElement("a");
+    a.download = `${p.idioma === "en" ? "mypetisugly" : "meupettafeio"}-${p.nome_pet.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.id.slice(0, 6)}.png`;
+    a.href = c.toDataURL("image/png"); a.click();
+  }
+
+  const linkPagamento = (pref) => "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=" + pref;
+
+  // Pedido do Direct: usa a mesma função do site (foto + preferência do Mercado Pago), só que sem e-mail obrigatório.
+  const novo = document.getElementById("novo");
+  document.getElementById("abrir-novo").onclick = () => { novo.hidden = !novo.hidden; };
+  novo.onsubmit = async (e) => {
+    e.preventDefault();
+    const erro = document.getElementById("novo-erro"), ok = document.getElementById("novo-ok");
+    const enviar = novo.querySelector("button[type=submit]");
+    erro.textContent = ""; ok.hidden = true;
+    const dados = new FormData(novo);
+    dados.set("instagram", String(dados.get("instagram") || "").trim().replace(/^@+/, ""));
+    enviar.disabled = true; enviar.textContent = "Criando…";
+    try {
+      const r = await fetch(C.SUPABASE_URL + "/functions/v1/criar-pedido", { method: "POST", headers: { apikey: C.SUPABASE_ANON_KEY }, body: dados });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.pagamento_url) throw new Error(j.erro || "Falhou");
+      document.getElementById("novo-msg").value = dados.get("idioma") === "en"
+        ? `Got the photo! 🖍️ To lock in ${dados.get("nome_pet")}'s ugly drawing, just pay here ($7, card; the link is good for 24 hours):
+${j.pagamento_url}
+
+As soon as the payment goes through I'll get started, and within 2 business days I'll send you the drawing right here in DMs 😉`
+        : `Recebi a foto! 🖍️ Pra fechar o pedido do desenho de ${dados.get("nome_pet")} é só pagar por aqui (R$ 15, Pix ou cartão):
+${j.pagamento_url}
+
+Assim que cair o pagamento eu começo, e em até 2 dias úteis te mando o desenho aqui no Direct 😉`;
+      if (j.teste) document.getElementById("novo-msg").value =
+        "⚠️ STRIPE EM MODO TESTE (cartão de teste, não cobra de verdade)\n\n" + document.getElementById("novo-msg").value;
+      ok.hidden = false;
+      novo.querySelectorAll("input, textarea:not(#novo-msg)").forEach((el) => el.value = "");
+      abaAtual = "aguardando_pagamento"; await carregar();
+    } catch (err) { erro.textContent = err.message; }
+    enviar.disabled = false; enviar.textContent = "Criar pedido e gerar link de pagamento";
+  };
+  document.getElementById("novo-copiar").onclick = async function () {
+    await navigator.clipboard.writeText(document.getElementById("novo-msg").value);
+    this.textContent = "Copiado ✔"; setTimeout(() => this.textContent = "📋 Copiar mensagem", 2500);
+  };
+
+  async function iniciar() {
+    const { data: { session } } = await sb.auth.getSession();
+    document.getElementById("login").hidden = !!session;
+    document.getElementById("painel").hidden = !session;
+    if (session) { await carregar(); setInterval(() => {
+      // Não atualiza enquanto você digita (a lista é redesenhada e o cursor sairia do campo).
+      const ativo = document.activeElement;
+      if (ativo && ["TEXTAREA", "INPUT"].includes(ativo.tagName)) return;
+      carregar();
+    }, 20000); }
+  }
+
+  document.getElementById("login").onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.signInWithPassword({
+      email: document.getElementById("l-email").value, password: document.getElementById("l-senha").value,
+    });
+    if (error) document.getElementById("l-erro").textContent = "Login inválido.";
+    else location.reload();
+  };
+  document.getElementById("sair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+  iniciar();
+</script>
+</body>
+</html>
