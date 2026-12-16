@@ -104,7 +104,7 @@
   let abaAtual = null;
   let pedidos = [];
   const urls = new Map();
-  // Sobrevivem à atualização automática da lista: texto de alteração e miniatura escolhida, por pedido.
+  // Sobrevivem quando a lista se atualiza: texto de alteração e miniatura escolhida, por pedido.
   const rascunhos = new Map();
   const selecionadas = new Map();
 
@@ -256,15 +256,105 @@
     await carregar();
   }
 
-  // O desenho vem com fundo transparente; aqui aplicamos branco antes de baixar.
+  // Baixar: fundo branco, cor e nitidez acertadas, PNG.
+  const AJUSTE = {
+    contraste: 1.02, brilho: 1, nitidez: 0.6, granulado: 2,
+    quente: { r: 6, g: -1, b: -4 }, saturacao: 1.08,
+    papel: { de: 236, ate: 248, cor: 16 },
+    fundoPuro: false,
+  };
+
+  function novaTela(w, h) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d", { colorSpace: "srgb", willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    return [c, ctx];
+  }
+
+  function redimensionar(origem, w, h) {
+    let atual = origem, cw = origem.width, ch = origem.height;
+    while (cw !== w || ch !== h) {
+      const nw = cw > w ? Math.max(w, Math.round(cw / 2)) : w;
+      const nh = ch > h ? Math.max(h, Math.round(ch / 2)) : h;
+      const [c, ctx] = novaTela(nw, nh);
+      ctx.drawImage(atual, 0, 0, nw, nh);
+      atual = c; cw = nw; ch = nh;
+    }
+    return atual;
+  }
+
+  function ajustarPixels(ctx, w, h, ref) {
+    const dados = ctx.getImageData(0, 0, w, h), px = dados.data, orig = new Uint8ClampedArray(px);
+    const { contraste, brilho, nitidez, granulado, quente, saturacao, papel } = AJUSTE;
+    const sorteio = () => Math.round((Math.random() * 2 - 1) * granulado);
+    const tom = (v) => (v - 255) * contraste + 255 + (v < 250 ? brilho : 0);
+    const entre = (v) => Math.min(1, Math.max(0, v));
+    const c = [0, 0, 0];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        for (let k = 0; k < 3; k++) {
+          let soma = 0, n = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const yy = y + dy; if (yy < 0 || yy >= h) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              const xx = x + dx; if (xx < 0 || xx >= w) continue;
+              soma += orig[(yy * w + xx) * 4 + k]; n++;
+            }
+          }
+          const v = orig[i + k];
+          c[k] = tom(v + (v - soma / n) * nitidez);
+        }
+        const lum = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+        const peso = entre((250 - lum) / 30) * entre(lum / 120);
+        c[0] += quente.r * peso; c[1] += quente.g * peso; c[2] += quente.b * peso;
+        for (let k = 0; k < 3; k++) c[k] = lum + (c[k] - lum) * (1 + (saturacao - 1) * peso);
+        const min = Math.min(c[0], c[1], c[2]), max = Math.max(c[0], c[1], c[2]);
+        let branco = max - min <= papel.cor ? entre((min - papel.de) / (papel.ate - papel.de)) : 0;
+        branco = branco * branco * (3 - 2 * branco);
+        for (let k = 0; k < 3; k++) {
+          const g = branco < 1 ? sorteio() * (1 - branco) : 0;
+          px[i + k] = c[k] + (255 - c[k]) * branco + g;
+        }
+        px[i + 3] = 255;
+        if (px[i] === ref[i] && px[i + 1] === ref[i + 1] && px[i + 2] === ref[i + 2]) {
+          if (px[i] === 255 && px[i + 1] === 255 && px[i + 2] === 255) {
+            if (!AJUSTE.fundoPuro) px[i] = px[i + 1] = px[i + 2] = 254;
+            continue;
+          }
+          const k = Math.floor(Math.random() * 3);
+          px[i + k] = px[i + k] >= 128 ? px[i + k] - 1 : px[i + k] + 1;
+        }
+      }
+    }
+    ctx.putImageData(dados, 0, 0);
+  }
+
+  async function reconstruir(url) {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error("não consegui baixar a imagem");
+    const bmp = await createImageBitmap(await r.blob(), { colorSpaceConversion: "default", premultiplyAlpha: "none" });
+    const w = bmp.width, h = bmp.height;
+    const [base, bctx] = novaTela(w, h);
+    bctx.fillStyle = "#fff"; bctx.fillRect(0, 0, w, h); bctx.drawImage(bmp, 0, 0);
+    bmp.close?.();
+    const ref = bctx.getImageData(0, 0, w, h).data;
+    const [grande, gctx] = novaTela(w * 2, h * 2);
+    gctx.drawImage(base, 0, 0, w * 2, h * 2);
+    const final = redimensionar(grande, w, h);
+    const fctx = final.getContext("2d", { colorSpace: "srgb", willReadFrequently: true });
+    ajustarPixels(fctx, w, h, ref);
+    return await new Promise((ok, erro) => final.toBlob((b) => b ? ok(b) : erro(new Error("falhou ao salvar o PNG")), "image/png"));
+  }
+
   async function baixar(url, p) {
-    const img = new Image(); img.crossOrigin = "anonymous"; img.src = url;
-    await img.decode();
-    const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0);
-    const a = document.createElement("a");
-    a.download = `${p.idioma === "en" ? "mypetisugly" : "meupettafeio"}-${p.nome_pet.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.id.slice(0, 6)}.png`;
-    a.href = c.toDataURL("image/png"); a.click();
+    try {
+      const blob = await reconstruir(url);
+      const a = document.createElement("a");
+      a.download = `${p.idioma === "en" ? "mypetisugly" : "meupettafeio"}-${p.nome_pet.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.id.slice(0, 6)}.png`;
+      a.href = URL.createObjectURL(blob); a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    } catch (e) { alert("Não deu pra baixar: " + e.message); }
   }
 
   const linkPagamento = (pref) => "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=" + pref;

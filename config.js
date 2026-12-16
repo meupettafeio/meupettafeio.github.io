@@ -1,4 +1,4 @@
-// Preencha depois de criar o projeto no Supabase (Project Settings → API).
+// Endereço e chave pública do projeto no Supabase.
 // A "anon key" é pública por natureza: pode ficar no site.
 window.CONFIG = {
   SUPABASE_URL: "https://kzyhpozbqcmvxwjwzvlh.supabase.co",

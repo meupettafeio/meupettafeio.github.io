@@ -42,7 +42,7 @@
 
     if (q.get("session_id") && q.get("pedido")) {
       // Volta da Stripe (site em inglês). Avisa o servidor na hora, sem esperar o webhook: ele confere a sessão
-      // direto na Stripe e só então manda gerar o desenho (se o webhook chegar antes, não gera duas vezes).
+      // direto na Stripe e só então marca o pedido como pago (se o webhook chegar antes, não marca duas vezes).
       venda(q.get("pedido"), "USD", C.PRECO_EN);
       fetch(C.SUPABASE_URL + "/functions/v1/stripe-webhook", {
         method: "POST", headers: { apikey: C.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
