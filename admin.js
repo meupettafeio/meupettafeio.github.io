@@ -12,14 +12,59 @@ const urls = new Map();
 // Sobrevivem quando a lista se atualiza: texto de alteração e miniatura escolhida, por pedido.
 const rascunhos = new Map();
 const selecionadas = new Map();
+const versoesAbertas = new Set();
 
-async function urlAssinada(bucket, path) {
+// Cada imagem é baixada uma vez só e fica guardada no navegador (o arquivo de um caminho nunca muda).
+const GUARDADAS = "imagens-v1";
+const prontas = new Map();
+const chaveImagem = (bucket, path) => location.origin + "/_imagem/" + bucket + "/" + path;
+const abrirGuardadas = () => (window.caches ? caches.open(GUARDADAS).catch(() => null) : null);
+
+async function buscarImagem(bucket, path) {
+  const k = chaveImagem(bucket, path), guardadas = await abrirGuardadas();
+  const tem = await guardadas?.match(k);
+  if (tem) return URL.createObjectURL(await tem.blob());
+  const { data } = await sb.storage.from(bucket).createSignedUrl(path, 3600);
+  if (!data?.signedUrl) throw new Error("sem link");
+  const r = await fetch(data.signedUrl);
+  if (!r.ok) throw new Error("não baixou");
+  const blob = await r.blob();
+  await guardadas?.put(k, new Response(blob, { headers: { "Content-Type": blob.type } })).catch(() => {});
+  return URL.createObjectURL(blob);
+}
+
+function imagem(bucket, path) {
   const k = bucket + "/" + path;
   if (!urls.has(k)) {
-    const { data } = await sb.storage.from(bucket).createSignedUrl(path, 3600);
-    urls.set(k, data?.signedUrl || "");
+    const busca = buscarImagem(bucket, path).then((u) => { prontas.set(k, u); return u; });
+    busca.catch(() => urls.delete(k)); // falhou: tenta de novo na próxima
+    urls.set(k, busca);
   }
   return urls.get(k);
+}
+
+async function esquecerImagens(p) {
+  const guardadas = await abrirGuardadas();
+  const lista = [["fotos", p.foto_path], ...(p.versoes || []).map((v) => ["desenhos", v.path])];
+  for (const [b, c] of lista) await guardadas?.delete(chaveImagem(b, c));
+}
+
+// Só carrega a imagem quando ela chega perto da tela.
+async function mostrar(img) {
+  const { bucket, path } = img.dataset;
+  try {
+    const u = await imagem(bucket, path);
+    if (img.dataset.path === path) img.src = u;
+  } catch (e) { img.title = "não carregou, atualize a página"; }
+}
+const visiveis = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { visiveis.unobserve(e.target); mostrar(e.target); }
+}), { rootMargin: "200px" });
+function prepararImagens(el) {
+  el.querySelectorAll("img[data-path]").forEach((img) => {
+    const u = prontas.get(img.dataset.bucket + "/" + img.dataset.path);
+    if (u) img.src = u; else visiveis.observe(img);
+  });
 }
 
 async function carregar() {
@@ -64,18 +109,19 @@ async function desenharLista() {
   for (const p of doStatus) {
     const card = document.createElement("div");
     card.className = "cartao pedido-card";
-    const foto = await urlAssinada("fotos", p.foto_path);
-    const desenho = p.desenho_path ? await urlAssinada("desenhos", p.desenho_path) : "";
-    const versoes = await Promise.all((p.versoes || []).map(async (v) => ({ ...v, url: await urlAssinada("desenhos", v.path) })));
+    const desenho = p.desenho_path;
+    const versoes = p.versoes || [];
     const sel = versoes.find((v) => v.path === selecionadas.get(p.id));
-    const naTela = sel ? { path: sel.path, url: sel.url } : { path: p.desenho_path, url: desenho };
+    const naTela = { path: sel ? sel.path : desenho };
+    // Entregue: as outras versões só aparecem (e só são baixadas) quando pedir.
+    const esconder = p.status === "entregue" && !versoesAbertas.has(p.id);
     card.innerHTML = `
-      <div><a href="${foto}" target="_blank" title="abrir em tamanho real"><img src="${foto}" alt="foto"></a><small>foto original</small></div>
+      <div><img class="foto" data-bucket="fotos" data-path="${esc(p.foto_path)}" alt="foto" title="abrir em tamanho real" style="cursor:zoom-in;min-height:120px"><small>foto original</small></div>
       <div>
-        <div class="desenho">${desenho ? `<img src="${naTela.url}" alt="desenho" title="abrir em tamanho real" style="cursor:zoom-in">` :
+        <div class="desenho">${desenho ? `<img data-bucket="desenhos" data-path="${esc(naTela.path)}" alt="desenho" title="abrir em tamanho real" style="cursor:zoom-in;min-height:200px">` :
           (p.status === "gerando" ? "⏳ gerando… (~1 min)" : p.status === "pago" ? "💰 pago, falta desenhar: escreva a piada aí do lado e clique 🎨 Desenhar" : "sem desenho ainda")}</div>
-        ${versoes.length > 1 ? `<div class="versoes">${versoes.map((v, i) =>
-          `<img src="${v.url}" title="versão ${i + 1}${v.auto ? ' (correção)' : ''}${v.custo != null ? ' · US$ ' + Number(v.custo).toFixed(3) : ''}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
+        ${versoes.length > 1 && esconder ? `<button class="aba ver-versoes" style="margin-top:8px">ver as ${versoes.length} versões</button>` : versoes.length > 1 ? `<div class="versoes">${versoes.map((v, i) =>
+          `<img data-bucket="desenhos" style="min-height:70px" title="versão ${i + 1}${v.auto ? ' (correção)' : ''}${v.custo != null ? ' · US$ ' + Number(v.custo).toFixed(3) : ''}${v.alteracao ? ': ' + esc(v.alteracao) : ''}" data-path="${esc(v.path)}"
             class="${v.path === naTela.path ? "escolhida" : ""}">`).join("")}</div>` : ""}
       </div>
       <div class="info">
@@ -111,7 +157,7 @@ async function desenharLista() {
       });
       botao(desenho ? "🔁 Desenhar do zero" : "🎨 Desenhar", "", () => acao("regerar", p, ta.value, undefined, true));
     }
-    if (desenho) botao("⬇️ Baixar esta versão (fundo branco)", "amarelo", () => baixar(escolhida.url, p));
+    if (desenho) botao("⬇️ Baixar esta versão (fundo branco)", "amarelo", () => baixar(escolhida.path, p));
     if (p.status === "aprovado") botao("📬 Marcar como entregue", "", () => acao("entregue", p));
     // Dois cliques: o primeiro só arma o botão por 4 s, o segundo confirma.
     const confirmar = (txt, cls, nome, versao) => botao(txt, cls, function () {
@@ -135,14 +181,22 @@ async function desenharLista() {
 
     // Clicar no desenho grande abre a versão da tela em tamanho real, em outra aba.
     const grande = card.querySelector(".desenho img");
-    if (grande) grande.onclick = () => window.open(escolhida.url, "_blank");
+    const abrir = async (bucket, path) => {
+      try { window.open(await imagem(bucket, path), "_blank"); } catch (e) { alert("Não deu pra abrir a imagem."); }
+    };
+    if (grande) grande.onclick = () => abrir("desenhos", escolhida.path);
+    card.querySelector(".foto").onclick = () => abrir("fotos", p.foto_path);
+    const ver = card.querySelector(".ver-versoes");
+    if (ver) ver.onclick = () => { versoesAbertas.add(p.id); desenharLista(); };
     card.querySelectorAll(".versoes img").forEach((img) => img.onclick = () => {
-      card.querySelector(".desenho img").src = img.src;
-      escolhida = { path: img.dataset.path, url: img.src };
+      escolhida = { path: img.dataset.path };
+      grande.dataset.path = img.dataset.path;
+      mostrar(grande);
       selecionadas.set(p.id, img.dataset.path);
       card.querySelectorAll(".versoes img").forEach((o) => o.classList.toggle("escolhida", o === img));
     });
     lista.appendChild(card);
+    prepararImagens(card);
   }
 }
 
@@ -155,6 +209,7 @@ async function acao(nome, p, alteracao, versao, zero) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { alert(j.erro || "Falhou"); return carregar(); }
+  if (nome === "excluir") await esquecerImagens(p);
   rascunhos.delete(p.id); selecionadas.delete(p.id);
   if (nome === "regerar") abaAtual = "gerando";
   if (nome === "liberar") abaAtual = "pago";
@@ -252,8 +307,9 @@ async function reconstruir(url) {
   return await new Promise((ok, erro) => final.toBlob((b) => b ? ok(b) : erro(new Error("falhou ao salvar o PNG")), "image/png"));
 }
 
-async function baixar(url, p) {
+async function baixar(path, p) {
   try {
+    const url = await imagem("desenhos", path);
     const blob = await reconstruir(url);
     const a = document.createElement("a");
     a.download = `${p.idioma === "en" ? "mypetisugly" : "meupettafeio"}-${p.nome_pet.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.id.slice(0, 6)}.png`;
@@ -317,5 +373,5 @@ document.getElementById("login").onsubmit = async (e) => {
   if (error) document.getElementById("l-erro").textContent = "Login inválido.";
   else location.reload();
 };
-document.getElementById("sair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+document.getElementById("sair").onclick = async () => { await sb.auth.signOut(); await window.caches?.delete(GUARDADAS); location.reload(); };
 iniciar();
