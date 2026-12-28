@@ -139,9 +139,7 @@ input:focus, textarea:focus { outline: 3px solid var(--rosa); outline-offset: 2p
 .upload strong, .upload small { display: block; }
 .upload [hidden] { display: none; }
 .upload img { max-height: 220px; margin: 0 auto 10px; border-radius: 10px; }
-.extras summary { font-weight: 800; cursor: pointer; padding: 6px 0; }
-.extras summary small { font-weight: 400; color: var(--cinza); }
-.extras label { margin-top: 12px; }
+#observacoes { min-height: 142px; }
 form.cartao > *, form.cartao input, form.cartao textarea { min-width: 0; max-width: 100%; }
 #form-pedido { scroll-margin-top: 16px; }
 .erro-form { background: #ffe1e1; border: 2px solid #c0392b; border-radius: 10px; padding: 10px 14px; display: none; }
