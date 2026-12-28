@@ -69,10 +69,6 @@
       <h3 style="margin:0">Pedido que chegou pelo Instagram</h3>
       <p style="margin:0">Suba a foto que o cliente mandou no Direct. Sai um link de pagamento pra colar na conversa;
         quando ele pagar, o pedido aparece em "Pagos", igual pedido do site.</p>
-      <label>Conta <select name="idioma">
-        <option value="pt">@meupettafeio · R$ 15 (Mercado Pago: Pix ou cartão)</option>
-        <option value="en">@mypetisugly · US$ 7 (Stripe: cartão; o link vale 24 h)</option>
-      </select></label>
       <label>Foto do pet <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required></label>
       <div class="linha">
         <label>Nome do pet <input name="nome_pet" required maxlength="80"></label>
@@ -374,17 +370,10 @@
       const r = await fetch(C.SUPABASE_URL + "/functions/v1/criar-pedido", { method: "POST", headers: { apikey: C.SUPABASE_ANON_KEY }, body: dados });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.pagamento_url) throw new Error(j.erro || "Falhou");
-      document.getElementById("novo-msg").value = dados.get("idioma") === "en"
-        ? `Got the photo! 🖍️ To lock in ${dados.get("nome_pet")}'s ugly drawing, just pay here ($7, card; the link is good for 24 hours):
-${j.pagamento_url}
-
-As soon as the payment goes through I'll get started, and within 2 business days I'll send you the drawing right here in DMs 😉`
-        : `Recebi a foto! 🖍️ Pra fechar o pedido do desenho de ${dados.get("nome_pet")} é só pagar por aqui (R$ 15, Pix ou cartão):
+      document.getElementById("novo-msg").value = `Recebi a foto! 🖍️ Pra fechar o pedido do desenho de ${dados.get("nome_pet")} é só pagar por aqui (R$ 15, Pix ou cartão):
 ${j.pagamento_url}
 
 Assim que cair o pagamento eu começo, e em até 2 dias úteis te mando o desenho aqui no Direct 😉`;
-      if (j.teste) document.getElementById("novo-msg").value =
-        "⚠️ STRIPE EM MODO TESTE (cartão de teste, não cobra de verdade)\n\n" + document.getElementById("novo-msg").value;
       ok.hidden = false;
       novo.querySelectorAll("input, textarea:not(#novo-msg)").forEach((el) => el.value = "");
       abaAtual = "aguardando_pagamento"; await carregar();

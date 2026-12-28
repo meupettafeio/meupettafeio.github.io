@@ -31,24 +31,6 @@ img { max-width: 100%; display: block; }
 header.topo { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
 .marca { font-size: 1.6rem; text-decoration: none; }
 .marca em { color: var(--rosa); font-style: normal; }
-.topo-dir { display: flex; align-items: center; gap: 16px; }
-
-/* bandeirinhas PT / EN (idioma.js) */
-.idioma { display: inline-flex; gap: 6px; }
-.idioma button {
-  display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 900; font-size: .85rem; color: var(--tinta);
-  background: #fff; border: 2px solid var(--tinta); border-radius: 999px; padding: 4px 10px 4px 6px; cursor: pointer;
-}
-.idioma button svg { border-radius: 3px; outline: 1px solid rgba(0,0,0,.25); flex: none; }
-.idioma button[aria-pressed="true"] { background: var(--tinta); color: var(--amarelo); }
-.idioma button:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
-.idioma .sigla { display: inline; }
-@media (max-width: 480px) {
-  /* celular: só a bandeirinha, pro nome da loja caber numa linha */
-  .idioma .sigla { display: none; }
-  .idioma button { padding: 5px 7px; }
-  header.topo .marca { white-space: nowrap; }
-}
 
 .botao {
   display: inline-block; background: var(--rosa); color: #fff; text-decoration: none; font-weight: 900;
@@ -151,10 +133,17 @@ input:focus, textarea:focus { outline: 3px solid var(--rosa); outline-offset: 2p
   border: 3px dashed var(--tinta); border-radius: var(--raio); padding: 22px; text-align: center;
   background: var(--papel); cursor: pointer; display: block;
 }
-.upload input { display: none; }
-.upload img { max-height: 220px; margin: 10px auto 0; border-radius: 10px; }
-.aceite { font-weight: 400; display: flex; gap: 10px; align-items: flex-start; font-size: .95rem; }
-.aceite input { margin-top: 5px; width: 18px; height: 18px; }
+.upload { position: relative; }
+.upload input { position: absolute; opacity: 0; width: 1px; height: 1px; } /* escondido, mas alcançável pelo teclado */
+.upload:focus-within { outline: 3px solid var(--rosa); outline-offset: 2px; }
+.upload strong, .upload small { display: block; }
+.upload [hidden] { display: none; }
+.upload img { max-height: 220px; margin: 0 auto 10px; border-radius: 10px; }
+.extras summary { font-weight: 800; cursor: pointer; padding: 6px 0; }
+.extras summary small { font-weight: 400; color: var(--cinza); }
+.extras label { margin-top: 12px; }
+form.cartao > *, form.cartao input, form.cartao textarea { min-width: 0; max-width: 100%; }
+#form-pedido { scroll-margin-top: 16px; }
 .erro-form { background: #ffe1e1; border: 2px solid #c0392b; border-radius: 10px; padding: 10px 14px; display: none; }
 .seguranca { font-size: .9rem; color: var(--cinza); text-align: center; margin: 0; }
 
@@ -180,7 +169,23 @@ footer .marca { color: var(--tinta); }
   .galeria { grid-template-columns: 1fr 1fr; gap: 30px 16px; }
   .galeria figure:nth-child(even) { margin-top: 18px; }
   .galeria figcaption { margin-top: 14px; font-size: 1.15em; line-height: 1.1; }
-  .motivos { grid-template-columns: 1fr 1fr; }
+  .motivos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .motivos .cartao { padding: 18px 10px; }
+  .motivos h3 { font-size: 1.2rem; }
   .flutuante { display: block; }
   header.topo .botao { display: none; }
+  /* celular: topo curto e formulário logo em seguida */
+  header.topo { justify-content: center; padding: 12px 0 6px; }
+  .hero { gap: 34px; padding-bottom: 40px; }
+  .hero h1 { margin-bottom: 10px; }
+  .hero p.lead { font-size: 1.1rem; margin-block: 0 8px; }
+  .hero .preco { margin-bottom: 14px; }
+  .antes-depois { width: min(250px, 72vw); margin: 14px auto 0; }
+  .etiqueta.e2 { top: -11%; }
+  .pedido { padding: 32px 0; }
+  .form-wrap { gap: 18px; }
+  .resumo h2 { text-align: center !important; margin: 0; }
+  .resumo > :not(h2) { display: none; }
+  form.cartao { padding: 18px; }
+  #enviar { width: 100%; padding-inline: 8px; white-space: nowrap; }
 }

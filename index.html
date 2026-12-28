@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-en="My Pet Is Ugly · ugly (and hilarious) drawings of your pet">Meu Pet Tá Feio · desenhos feios (e hilários) do seu pet</title>
+  <title>Meu Pet Tá Feio · desenhos feios (e hilários) do seu pet</title>
   <meta name="description" content="Mande a foto do seu pet e receba uma caricatura feia, esquisita e muito engraçada dele. R$ 15.">
   <meta property="og:title" content="Meu Pet Tá Feio">
   <meta property="og:description" content="Seu pet, só que feio. Caricaturas engraçadas por R$ 15.">
@@ -14,113 +14,79 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="img/icone-512.png">
   <link rel="apple-touch-icon" href="img/icone-180.png">
-  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="estilo.css?v=2">
   <script src="config.js"></script>
-  <script src="idioma.js"></script>
   <script src="estatisticas.js"></script>
 </head>
 <body>
-  <div class="faixa" aria-hidden="true"><div data-en="<span>🐾 YOUR PET, BUT UGLY</span><span>✏️ DRAWN WITH ZERO CARE</span><span>🎁 THE MOST RIDICULOUS GIFT OF THE YEAR</span><span>💸 ONLY $7</span>
-    <span>🐾 YOUR PET, BUT UGLY</span><span>✏️ DRAWN WITH ZERO CARE</span><span>🎁 THE MOST RIDICULOUS GIFT OF THE YEAR</span><span>💸 ONLY $7</span>">
+  <div class="faixa" aria-hidden="true"><div>
     <span>🐾 SEU PET, SÓ QUE FEIO</span><span>✏️ DESENHADO COM MUITO DESCUIDO</span><span>🎁 O PRESENTE MAIS RIDÍCULO DO ANO</span><span>💸 SÓ R$ 15</span>
     <span>🐾 SEU PET, SÓ QUE FEIO</span><span>✏️ DESENHADO COM MUITO DESCUIDO</span><span>🎁 O PRESENTE MAIS RIDÍCULO DO ANO</span><span>💸 SÓ R$ 15</span>
   </div></div>
 
   <div class="container">
     <header class="topo">
-      <a class="marca" href="#" data-en="My Pet <em>Is Ugly</em>">Meu Pet <em>Tá Feio</em></a>
-      <div class="topo-dir">
-        <div class="idioma" role="group" aria-label="Idioma / Language">
-          <button type="button" data-lang="pt" title="Português (R$)"><svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><rect width="24" height="16" fill="#1f9d55"/><path d="M12 1.8 22 8l-10 6.2L2 8z" fill="#ffd43b"/><circle cx="12" cy="8" r="3.7" fill="#1d4f9c"/></svg><span class="sigla">PT</span></button>
-          <button type="button" data-lang="en" title="English (US$)"><svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><path fill="#c8102e" d="M0 0h24v1.23H0zm0 2.46h24v1.23H0zm0 2.46h24v1.23H0zm0 2.47h24v1.23H0zm0 2.46h24v1.23H0zm0 2.46h24v1.23H0zm0 2.46h24V16H0z"/><rect width="10.4" height="8.6" fill="#1f3a93"/><g fill="#fff"><circle cx="2.2" cy="2" r=".7"/><circle cx="5.2" cy="2" r=".7"/><circle cx="8.2" cy="2" r=".7"/><circle cx="3.7" cy="4.3" r=".7"/><circle cx="6.7" cy="4.3" r=".7"/><circle cx="2.2" cy="6.6" r=".7"/><circle cx="5.2" cy="6.6" r=".7"/><circle cx="8.2" cy="6.6" r=".7"/></g></svg><span class="sigla">EN</span></button>
-        </div>
-        <a class="botao amarelo" href="#pedido" data-en="I want one">Quero o meu</a>
-      </div>
+      <a class="marca" href="#">Meu Pet <em>Tá Feio</em></a>
+      <a class="botao amarelo pedir" href="#pedido">Quero o meu</a>
     </header>
 
     <main>
       <section class="hero" style="padding-top:10px">
         <div>
-          <span class="selo" data-en="100% talent-free">100% sem talento</span>
-          <h1 data-en="Your pet,<br><span class=&quot;sublinha&quot;>but ugly.</span>">Seu pet,<br><span class="sublinha">só que feio.</span></h1>
-          <p class="lead" data-en="You send a photo. We send back a weird, gangly caricature that's impossible to look at without laughing.">Você manda uma foto. A gente devolve uma caricatura esquisita, desengonçada e impossível de olhar sem rir.</p>
-          <div class="preco" data-en="<strong>$7</strong><small>per pet · delivered within <span class=&quot;prazo&quot;></span></small>"><strong>R$ 15</strong><small>por pet · entrega em até <span class="prazo">2 dias úteis</span></small></div><br>
-          <a class="botao" href="#pedido" data-en="Ruin my pet 🐶">Quero estragar meu pet 🐶</a>
+          <span class="selo">100% sem talento</span>
+          <h1>Seu pet,<br><span class="sublinha">só que feio.</span></h1>
+          <p class="lead">Você manda uma foto. A gente devolve uma caricatura esquisita, desengonçada e impossível de olhar sem rir.</p>
+          <div class="preco"><strong>R$ 15</strong><small>por pet · entrega em até <span class="prazo">2 dias úteis</span></small></div><br>
+          <a class="botao pedir" href="#pedido">📸 Mandar a foto do meu pet</a>
         </div>
         <div class="antes-depois">
-          <img class="foto-depois" src="img/milo-marcador.jpg" alt="Caricatura feia de um gato siamês com olhos esbugalhados e língua pra fora" data-en-alt="Ugly caricature of a Siamese cat with bulging eyes and its tongue out">
-          <img class="foto-antes" src="img/exemplo-antes.jpg" alt="Foto original do gato siamês mostrando a língua" data-en-alt="Original photo of the Siamese cat sticking its tongue out">
-          <span class="etiqueta e1" data-en="before →">antes →</span>
-          <span class="etiqueta e2" data-en="← after (sorry)">← depois (sinto muito)</span>
+          <img class="foto-depois" src="img/milo-marcador.jpg" alt="Caricatura feia de um gato siamês com olhos esbugalhados e língua pra fora">
+          <img class="foto-antes" src="img/exemplo-antes.jpg" alt="Foto original do gato siamês mostrando a língua">
+          <span class="etiqueta e1">antes →</span>
+          <span class="etiqueta e2">← depois (sinto muito)</span>
         </div>
       </section>
     </main>
   </div>
 
-  <section id="como">
-    <div class="container">
-      <h2 data-en="How it works">Como funciona</h2>
-      <p class="intro" data-en="Three steps. None of them require your pet's cooperation.">Três passos. Nenhum deles exige que seu pet colabore.</p>
-      <div class="passos">
-        <div class="cartao"><span class="num">1</span><h3 data-en="Send the photo">Manda a foto</h3><p data-en="Ideally with the face clearly visible. Tongue out and a blank stare help a lot.">De preferência com a carinha bem visível. Língua pra fora e olhar perdido ajudam muito.</p></div>
-        <div class="cartao"><span class="num">2</span><h3 data-en="Pay $7">Paga R$ 15</h3><p data-en="By card, through Stripe. Quick and secure.">Pix ou cartão pelo Mercado Pago. Rapidinho e seguro.</p></div>
-        <div class="cartao"><span class="num">3</span><h3 data-en="Get the ugly one">Recebe o feioso</h3><p data-en="Within <span class=&quot;prazo&quot;></span> the drawing lands in your inbox, ready to post.">Em até <span class="prazo">2 dias úteis</span> o desenho chega no seu e-mail, pronto pra postar.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="motivos">
-    <div class="container">
-      <h2 data-en="Why would anyone pay for this?">Por que alguém pagaria por isso?</h2>
-      <p class="intro" data-en="Great question. We have four answers.">Ótima pergunta. Temos quatro respostas.</p>
-      <div class="motivos">
-        <div class="cartao"><div class="emoji">😂</div><h3 data-en="Guaranteed laughs">Risada garantida</h3><p data-en="Nobody can keep a straight face.">Ninguém consegue ficar sério.</p></div>
-        <div class="cartao"><div class="emoji">🎁</div><h3 data-en="A gift">Presente</h3><p data-en="For the person who has everything but this.">Pra quem tem tudo, menos isso.</p></div>
-        <div class="cartao"><div class="emoji">📱</div><h3 data-en="Made to post">Feito pra postar</h3><p data-en="Your stories will never be the same.">Seus stories nunca mais serão os mesmos.</p></div>
-        <div class="cartao"><div class="emoji">🖼️</div><h3 data-en="Wall-worthy">Vai pra parede</h3><p data-en="Print it, frame it, own it.">Imprime, emoldura, assume.</p></div>
-      </div>
-    </div>
-  </section>
-
   <section id="pedido" class="pedido">
     <div class="container form-wrap">
       <div class="resumo">
-        <h2 style="text-align:left" data-en="Place your order">Faça seu pedido</h2>
-        <p data-en="An ugly drawing of your pet, made from your photo.">Um desenho feio do seu pet, feito a partir da sua foto.</p>
-        <div class="preco" data-en="<strong>$7</strong><small>one-time payment</small>"><strong>R$ 15</strong><small>pagamento único</small></div>
+        <h2 style="text-align:left">Faça seu pedido</h2>
+        <p>Um desenho feio do seu pet, feito a partir da sua foto.</p>
+        <div class="preco"><strong>R$ 15</strong><small>pagamento único</small></div>
         <ul>
-          <li data-en="A one-of-a-kind caricature of your pet">Caricatura exclusiva do seu pet</li>
-          <li data-en="Drawing on a white background, ready to post">Desenho no fundo branco, pronto pra postar</li>
-          <li data-en="Delivered by email and Instagram within <span class=&quot;prazo&quot;></span>">Entrega por e-mail e Instagram em até <span class="prazo">2 dias úteis</span></li>
-          <li data-en="If it's not funny, we redo it">Se não ficar engraçado, a gente refaz</li>
+          <li>Caricatura exclusiva do seu pet</li>
+          <li>Desenho no fundo branco, pronto pra postar</li>
+          <li>Entrega por e-mail ou Instagram em até <span class="prazo">2 dias úteis</span></li>
+          <li>Se não ficar engraçado, a gente refaz</li>
         </ul>
       </div>
 
       <form id="form-pedido" class="cartao" novalidate>
         <label class="upload" id="upload">
           <input type="file" name="foto" id="foto" accept="image/jpeg,image/png,image/webp" required>
-          <strong data-en="📸 Tap to pick your pet's photo">📸 Clique pra escolher a foto do pet</strong><br>
-          <small data-en="JPG, PNG or WEBP, up to 10 MB. Face clearly visible!">JPG, PNG ou WEBP, até 10 MB. Carinha bem visível!</small>
-          <img id="preview" alt="" hidden>
+          <img id="preview" alt="Foto escolhida" hidden>
+          <strong id="upload-texto">📸 Toque pra escolher a foto do pet</strong>
+          <small id="upload-dica">Carinha bem visível!</small>
         </label>
-        <label><span data-en="Pet's name">Nome do pet</span>
-          <input type="text" name="nome_pet" maxlength="80" required placeholder="Ex.: Bolacha" data-en-placeholder="E.g.: Biscuit">
+        <label>Seu e-mail ou @ do Instagram
+          <input type="text" name="contato" id="contato" maxlength="160" required placeholder="e-mail ou @seuperfil"
+            inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="contato-dica">
+          <small id="contato-dica">é pra onde o desenho vai</small>
         </label>
-        <label><span data-en="Your email">Seu e-mail</span> <small data-en="that's where the drawing goes">é pra onde o desenho vai</small>
-          <input type="email" name="email" maxlength="160" required placeholder="voce@email.com" data-en-placeholder="you@email.com">
-        </label>
-        <label><span data-en="Your Instagram @">Seu @ no Instagram</span> <small data-en="optional, so we can tag you or let you know">opcional, pra gente te marcar ou avisar</small>
-          <input type="text" name="instagram" maxlength="60" placeholder="@seuperfil" data-en-placeholder="@yourprofile">
-        </label>
-        <label><span data-en="Any details?">Algum detalhe?</span> <small data-en="optional: collar, quirks, a color that doesn't show in the photo…">opcional: coleira, mania, cor que não aparece na foto…</small>
-          <textarea name="observacoes" maxlength="500" placeholder="Ex.: ele tem uma mancha branca no peito que não aparece na foto" data-en-placeholder="E.g.: he has a white spot on his chest that doesn't show in the photo"></textarea>
-        </label>
-        <label class="aceite"><input type="checkbox" name="aceite" required>
-          <span data-en="I understand the drawing will be ugly on purpose, and I allow my photo to be used only to make the drawing.">Entendo que o desenho vai sair feio de propósito e autorizo usar minha foto só pra fazer o desenho.</span>
-        </label>
+        <details class="extras">
+          <summary>Nome do pet e detalhes <small>(opcional)</small></summary>
+          <label>Nome do pet
+            <input type="text" name="nome_pet" maxlength="80" placeholder="Ex.: Bolacha">
+          </label>
+          <label>Algum detalhe?
+            <textarea name="observacoes" maxlength="500" placeholder="Ex.: ele tem uma mancha branca no peito que não aparece na foto"></textarea>
+          </label>
+        </details>
         <div class="erro-form" id="erro-form" role="alert"></div>
-        <button class="botao" type="submit" id="enviar" data-en="Go to payment · $7">Ir para o pagamento · R$ 15</button>
-        <p class="seguranca" data-en="🔒 Payment processed by Stripe (card).">🔒 Pagamento processado pelo Mercado Pago (Pix ou cartão).</p>
+        <button class="botao" type="submit" id="enviar">Ir pro pagamento · R$ 15</button>
+        <p class="seguranca">🔒 Pix ou cartão pelo Mercado Pago. Entrega em até <span class="prazo">2 dias úteis</span>.</p>
       </form>
     </div>
   </section>
@@ -128,121 +94,142 @@
   <!-- Galeria -->
   <section id="galeria">
     <div class="container">
-      <h2 data-en="Recent victims">Vítimas recentes</h2>
-      <p class="intro" data-en="All drawn from real photos. No pets were consulted.<br><b>Tap a card to see the original photo.</b>">Todos foram desenhados a partir de fotos reais. Nenhum pet foi consultado.<br><b>Toque na carta pra ver a foto original.</b></p>
+      <h2>Vítimas recentes</h2>
+      <p class="intro">Todos foram desenhados a partir de fotos reais. Nenhum pet foi consultado.<br><b>Toque na carta pra ver a foto original.</b></p>
       <div class="galeria">
         <figure>
-          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original da cachorra Dona" data-en-aria-label="Switch between the drawing and the original photo of Dona the dog">
-            <img class="carta" src="img/foto-dona.jpg" alt="Foto original: cachorra caramelo gordinha em pé na terra, ao lado de um pastor" data-en-alt="Original photo: chubby tan dog standing on the dirt next to a shepherd" loading="lazy">
-            <img class="carta em-cima" src="img/pet-dona.jpg" alt="Desenho: cachorra caramelo redonda com a língua enorme pra fora e olhos tortos" data-en-alt="Drawing: round tan dog with a huge tongue out and crooked eyes" loading="lazy">
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original da cachorra Dona">
+            <img class="carta" src="img/foto-dona.jpg" alt="Foto original: cachorra caramelo gordinha em pé na terra, ao lado de um pastor" loading="lazy">
+            <img class="carta em-cima" src="img/pet-dona.jpg" alt="Desenho: cachorra caramelo redonda com a língua enorme pra fora e olhos tortos" loading="lazy">
           </button>
-          <figcaption class="rabisco" data-en="tongue bigger than her brain">língua maior que o juízo</figcaption>
+          <figcaption class="rabisco">língua maior que o juízo</figcaption>
         </figure>
         <figure>
-          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original dos cachorros Toby e Xena" data-en-aria-label="Switch between the drawing and the original photo of Toby and Xena the dogs">
-            <img class="carta" src="img/foto-toby-xena.jpg" alt="Foto original: um pinscher e um cachorrinho branco e marrom no sofá" data-en-alt="Original photo: a pinscher and a little white and brown dog on the couch" loading="lazy">
-            <img class="carta em-cima" src="img/pet-toby-xena.jpg" alt="Desenho: pinscher de orelhas gigantes ao lado de um cachorrinho redondo de olhos tortos" data-en-alt="Drawing: giant-eared pinscher next to a round little dog with crooked eyes" loading="lazy">
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original dos cachorros Toby e Xena">
+            <img class="carta" src="img/foto-toby-xena.jpg" alt="Foto original: um pinscher e um cachorrinho branco e marrom no sofá" loading="lazy">
+            <img class="carta em-cima" src="img/pet-toby-xena.jpg" alt="Desenho: pinscher de orelhas gigantes ao lado de um cachorrinho redondo de olhos tortos" loading="lazy">
           </button>
-          <figcaption class="rabisco" data-en="the building manager and the model">a síndica e o modelo</figcaption>
+          <figcaption class="rabisco">a síndica e o modelo</figcaption>
         </figure>
         <figure>
-          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original da cachorra Corina" data-en-aria-label="Switch between the drawing and the original photo of Corina the dog">
-            <img class="carta" src="img/foto-corina.jpg" alt="Foto original: cachorra malhada de cinza sorrindo de boca aberta" data-en-alt="Original photo: gray speckled dog smiling with her mouth open" loading="lazy">
-            <img class="carta em-cima" src="img/pet-corina.jpg" alt="Desenho: cachorra malhada com auréola, língua pra fora e olhos tortos" data-en-alt="Drawing: speckled dog with a halo, tongue out and crooked eyes" loading="lazy">
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original da cachorra Corina">
+            <img class="carta" src="img/foto-corina.jpg" alt="Foto original: cachorra malhada de cinza sorrindo de boca aberta" loading="lazy">
+            <img class="carta em-cima" src="img/pet-corina.jpg" alt="Desenho: cachorra malhada com auréola, língua pra fora e olhos tortos" loading="lazy">
           </button>
-          <figcaption class="rabisco" data-en="the happiest little angel in heaven">a anjinha mais feliz do céu</figcaption>
+          <figcaption class="rabisco">a anjinha mais feliz do céu</figcaption>
         </figure>
         <figure>
-          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original dos pugs Deodoro, Nilo e Juscelino" data-en-aria-label="Switch between the drawing and the original photo of the pugs Deodoro, Nilo and Juscelino">
-            <img class="carta" src="img/foto-pugs.jpg" alt="Foto original: três pugs de lencinho verde e amarelo sentados no chão" data-en-alt="Original photo: three pugs in green and yellow bandanas sitting on the floor" loading="lazy">
-            <img class="carta em-cima" src="img/pet-pugs.jpg" alt="Desenho: três pugs emburrados sentados lado a lado, com olhos tortos" data-en-alt="Drawing: three grumpy pugs sitting side by side with crooked eyes" loading="lazy">
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original dos pugs Deodoro, Nilo e Juscelino">
+            <img class="carta" src="img/foto-pugs.jpg" alt="Foto original: três pugs de lencinho verde e amarelo sentados no chão" loading="lazy">
+            <img class="carta em-cima" src="img/pet-pugs.jpg" alt="Desenho: três pugs emburrados sentados lado a lado, com olhos tortos" loading="lazy">
           </button>
-          <figcaption class="rabisco" data-en="the pug republic">a república dos pugs</figcaption>
+          <figcaption class="rabisco">a república dos pugs</figcaption>
         </figure>
         <figure>
-          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original da cachorra Monalisa" data-en-aria-label="Switch between the drawing and the original photo of Monalisa the dog">
-            <img class="carta" src="img/foto-monalisa.jpg" alt="Foto original: cachorra peluda deitada no chão" data-en-alt="Original photo: fluffy dog lying on the floor" loading="lazy">
-            <img class="carta em-cima" src="img/pet-monalisa.jpg" alt="Desenho: cachorra peluda deitada com auréola e cara de sono" data-en-alt="Drawing: fluffy dog lying down with a halo and a sleepy face" loading="lazy">
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original da cachorra Monalisa">
+            <img class="carta" src="img/foto-monalisa.jpg" alt="Foto original: cachorra peluda deitada no chão" loading="lazy">
+            <img class="carta em-cima" src="img/pet-monalisa.jpg" alt="Desenho: cachorra peluda deitada com auréola e cara de sono" loading="lazy">
           </button>
-          <figcaption class="rabisco" data-en="patron saint of naps">a santa da soneca</figcaption>
+          <figcaption class="rabisco">a santa da soneca</figcaption>
         </figure>
         <figure>
-          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original do cachorro Ted" data-en-aria-label="Switch between the drawing and the original photo of Ted the dog">
-            <img class="carta" src="img/foto-ted.jpg" alt="Foto original: shih-tzu clarinho sentado na cama" data-en-alt="Original photo: light shih tzu sitting on the bed" loading="lazy">
-            <img class="carta em-cima" src="img/pet-ted.jpg" alt="Desenho: shih-tzu descabelado com dentes tortos e cara de bravo" data-en-alt="Drawing: messy shih tzu with crooked teeth and a grumpy face" loading="lazy">
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original do cachorro Ted">
+            <img class="carta" src="img/foto-ted.jpg" alt="Foto original: shih-tzu clarinho sentado na cama" loading="lazy">
+            <img class="carta em-cima" src="img/pet-ted.jpg" alt="Desenho: shih-tzu descabelado com dentes tortos e cara de bravo" loading="lazy">
           </button>
-          <figcaption class="rabisco" data-en="she asked for cute">ela pediu bonitinho</figcaption>
+          <figcaption class="rabisco">ela pediu bonitinho</figcaption>
         </figure>
         <figure>
-          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original do lagarto Okarun" data-en-aria-label="Switch between the drawing and the original photo of Okarun the lizard">
-            <img class="carta" src="img/foto-okarun.jpg" alt="Foto original: dragão-barbudo no chão da sala" data-en-alt="Original photo: bearded dragon on the living room floor" loading="lazy">
-            <img class="carta em-cima" src="img/pet-okarun.jpg" alt="Desenho: dragão-barbudo com cara de desconfiado" data-en-alt="Drawing: bearded dragon looking suspicious" loading="lazy">
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original do lagarto Okarun">
+            <img class="carta" src="img/foto-okarun.jpg" alt="Foto original: dragão-barbudo no chão da sala" loading="lazy">
+            <img class="carta em-cima" src="img/pet-okarun.jpg" alt="Desenho: dragão-barbudo com cara de desconfiado" loading="lazy">
           </button>
-          <figcaption class="rabisco" data-en="does not trust you">não confia em você</figcaption>
+          <figcaption class="rabisco">não confia em você</figcaption>
         </figure>
         <figure>
-          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original da cachorra Bella" data-en-aria-label="Switch between the drawing and the original photo of Bella the dog">
-            <img class="carta" src="img/foto-bella.jpg" alt="Foto original: cachorrinha caramelo mordendo um pano na caminha" data-en-alt="Original photo: little tan dog chewing a rag in her bed" loading="lazy">
-            <img class="carta em-cima" src="img/pet-bella.jpg" alt="Desenho: cachorrinha de orelhas compridas com um pano rasgado na boca" data-en-alt="Drawing: long-eared little dog with a torn rag in her mouth" loading="lazy">
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original da cachorra Bella">
+            <img class="carta" src="img/foto-bella.jpg" alt="Foto original: cachorrinha caramelo mordendo um pano na caminha" loading="lazy">
+            <img class="carta em-cima" src="img/pet-bella.jpg" alt="Desenho: cachorrinha de orelhas compridas com um pano rasgado na boca" loading="lazy">
           </button>
-          <figcaption class="rabisco" data-en="&quot;wasn't me&quot;">&quot;não fui eu&quot;</figcaption>
+          <figcaption class="rabisco">&quot;não fui eu&quot;</figcaption>
         </figure>
         <figure>
-          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original do cachorro Akamaru" data-en-aria-label="Switch between the drawing and the original photo of Akamaru the dog">
-            <img class="carta" src="img/foto-akamaru.jpg" alt="Foto original: cachorrinho clarinho deitado na cama" data-en-alt="Original photo: light little dog lying on the bed" loading="lazy">
-            <img class="carta em-cima" src="img/pet-akamaru.jpg" alt="Desenho: cachorrinho descabelado com faixa de ninja e olhos tortos" data-en-alt="Drawing: scruffy little dog with a ninja headband and crooked eyes" loading="lazy">
+          <button class="baralho" type="button" aria-label="Trocar entre o desenho e a foto original do cachorro Akamaru">
+            <img class="carta" src="img/foto-akamaru.jpg" alt="Foto original: cachorrinho clarinho deitado na cama" loading="lazy">
+            <img class="carta em-cima" src="img/pet-akamaru.jpg" alt="Desenho: cachorrinho descabelado com faixa de ninja e olhos tortos" loading="lazy">
           </button>
-          <figcaption class="rabisco" data-en="the most feared ninja">o ninja mais temido</figcaption>
+          <figcaption class="rabisco">o ninja mais temido</figcaption>
         </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="como">
+    <div class="container">
+      <h2>Como funciona</h2>
+      <p class="intro">Três passos. Nenhum deles exige que seu pet colabore.</p>
+      <div class="passos">
+        <div class="cartao"><span class="num">1</span><h3>Manda a foto</h3><p>De preferência com a carinha bem visível. Língua pra fora e olhar perdido ajudam muito.</p></div>
+        <div class="cartao"><span class="num">2</span><h3>Paga R$ 15</h3><p>Pix ou cartão pelo Mercado Pago. Rapidinho e seguro.</p></div>
+        <div class="cartao"><span class="num">3</span><h3>Recebe o feioso</h3><p>Em até <span class="prazo">2 dias úteis</span> o desenho chega no seu e-mail ou Instagram, pronto pra postar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="motivos">
+    <div class="container">
+      <h2>Por que alguém pagaria por isso?</h2>
+      <p class="intro">Ótima pergunta. Temos quatro respostas.</p>
+      <div class="motivos">
+        <div class="cartao"><div class="emoji">😂</div><h3>Risada garantida</h3><p>Ninguém consegue ficar sério.</p></div>
+        <div class="cartao"><div class="emoji">🎁</div><h3>Presente</h3><p>Pra quem tem tudo, menos isso.</p></div>
+        <div class="cartao"><div class="emoji">📱</div><h3>Feito pra postar</h3><p>Seus stories nunca mais serão os mesmos.</p></div>
+        <div class="cartao"><div class="emoji">🖼️</div><h3>Vai pra parede</h3><p>Imprime, emoldura, assume.</p></div>
       </div>
     </div>
   </section>
 
   <section id="faq">
     <div class="container">
-      <h2 data-en="Questions people ask">Perguntas que fazem</h2>
-      <p class="intro" data-en="And a few they should.">E algumas que deveriam fazer.</p>
+      <h2>Perguntas que fazem</h2>
+      <p class="intro">E algumas que deveriam fazer.</p>
       <div class="faq">
-        <details><summary data-en="Is it really going to be ugly?">Vai ficar feio mesmo?</summary><p data-en="Yes. Bulging eyes, crooked little legs, frizzy fur. But you can still tell it's your pet, and that's the whole point.">Vai. Olhos esbugalhados, perninhas tortas, pelo arrepiado. Mas ainda dá pra reconhecer que é o seu pet, e é aí que está a graça.</p></details>
-        <details><summary data-en="How long does it take?">Em quanto tempo eu recebo?</summary><p data-en="Within <span class=&quot;prazo&quot;></span> after the payment goes through. Usually much faster.">Em até <span class="prazo">2 dias úteis</span> depois do pagamento confirmado. Normalmente é bem mais rápido.</p></details>
-        <details><summary data-en="Which photo should I send?">Qual foto eu mando?</summary><p data-en="One where the face shows clearly, in good light. Silly faces, tongues out or weird poses give the best results.">Uma em que a carinha apareça bem, com boa luz. Fotos com caretas, língua de fora ou pose esquisita rendem os melhores resultados.</p></details>
-        <details><summary data-en="I have two pets in the same photo. Is that okay?">Tenho dois pets na mesma foto. Pode?</summary><p data-en="For now it's one pet per order. If there are two, place two orders.">Por enquanto é um pet por pedido. Se forem dois, faça dois pedidos.</p></details>
-        <details><summary data-en="What if I don't like it?">E se eu não gostar?</summary><p data-en="If the drawing isn't funny, message us on Instagram and we'll redo it.">Se o desenho não ficar engraçado, chama a gente no Instagram que a gente refaz.</p></details>
-        <details><summary data-en="How do I get the file?">Como recebo o arquivo?</summary><p data-en="By email, and on Instagram too if you leave your @. Check your spam folder if it doesn't show up.">Por e-mail, e também pelo Instagram se você deixar o seu @. Dá uma olhada no spam se não aparecer.</p></details>
-        <details><summary data-en="What do you do with my photo?">O que vocês fazem com a minha foto?</summary><p data-en="We only use it to make your drawing. We don't sell it or share it with anyone.">Usamos só pra criar o seu desenho. Não vendemos nem compartilhamos com ninguém.</p></details>
-        <details><summary data-en="Will my pet be offended?">Meu pet vai ficar ofendido?</summary><p data-en="Probably. But they can't read.">Provavelmente. Mas ele não sabe ler.</p></details>
+        <details><summary>Vai ficar feio mesmo?</summary><p>Vai. Olhos esbugalhados, perninhas tortas, pelo arrepiado. Mas ainda dá pra reconhecer que é o seu pet, e é aí que está a graça.</p></details>
+        <details><summary>Em quanto tempo eu recebo?</summary><p>Em até <span class="prazo">2 dias úteis</span> depois do pagamento confirmado. Normalmente é bem mais rápido.</p></details>
+        <details><summary>Qual foto eu mando?</summary><p>Uma em que a carinha apareça bem, com boa luz. Fotos com caretas, língua de fora ou pose esquisita rendem os melhores resultados.</p></details>
+        <details><summary>Tenho dois pets na mesma foto. Pode?</summary><p>Por enquanto é um pet por pedido. Se forem dois, faça dois pedidos.</p></details>
+        <details><summary>E se eu não gostar?</summary><p>Se o desenho não ficar engraçado, chama a gente no Instagram que a gente refaz.</p></details>
+        <details><summary>Como recebo o arquivo?</summary><p>Por e-mail ou pelo Direct do Instagram, você escolhe na hora do pedido. Se não aparecer, olha o spam ou as solicitações de mensagem.</p></details>
+        <details><summary>O que vocês fazem com a minha foto?</summary><p>Usamos só pra criar o seu desenho. Não vendemos nem compartilhamos com ninguém.</p></details>
+        <details><summary>Meu pet vai ficar ofendido?</summary><p>Provavelmente. Mas ele não sabe ler.</p></details>
       </div>
     </div>
   </section>
 
   <footer>
     <div class="container">
-      <p class="marca" style="font-size:1.5rem" data-en="My Pet <em style=&quot;color:var(--rosa);font-style:normal&quot;>Is Ugly</em>">Meu Pet <em style="color:var(--rosa);font-style:normal">Tá Feio</em></p>
-      <p><span data-en="Portraits nobody asked for (but everybody wants).">Retratos que ninguém pediu (mas todo mundo quer).</span><br>
+      <p class="marca" style="font-size:1.5rem">Meu Pet <em style="color:var(--rosa);font-style:normal">Tá Feio</em></p>
+      <p><span>Retratos que ninguém pediu (mas todo mundo quer).</span><br>
         <a id="link-insta" href="https://instagram.com/meupettafeio" target="_blank" rel="noopener">@meupettafeio</a></p>
-      <p style="font-size:.8rem;opacity:.7" data-en="We use Google Analytics cookies just to count visits.">Usamos cookies do Google Analytics só pra contar visitas.</p>
+      <p style="font-size:.8rem;opacity:.7">Usamos cookies do Google Analytics só pra contar visitas.</p>
     </div>
   </footer>
 
-  <a class="botao flutuante" href="#pedido" data-en="Buy · $7">Comprar · R$ 15</a>
+  <a class="botao flutuante pedir" href="#pedido">📸 Pedir o meu · R$ 15</a>
 
   <script>
     const C = window.CONFIG;
-    const t = IDIOMA.t;
+    document.querySelectorAll(".prazo").forEach((el) => (el.textContent = C.PRAZO));
 
-    // Prazo e @ do Instagram dependem da língua; os outros textos em inglês vêm do data-en (idioma.js).
-    IDIOMA.aoTrocar(() => {
-      document.querySelectorAll(".prazo").forEach((el) => (el.textContent = t(C.PRAZO, C.PRAZO_EN)));
-      const insta = document.getElementById("link-insta"), arroba = t(C.INSTAGRAM, C.INSTAGRAM_EN);
-      insta.href = "https://instagram.com/" + arroba; insta.textContent = "@" + arroba;
-      mostrarErro(""); // mensagem de erro ficaria na outra língua
-    });
-    IDIOMA.aplicar();
-
-    // Esconde o botão flutuante enquanto o formulário está visível
+    // Botão flutuante só aparece quando nem o botão do topo nem o formulário estão na tela
     const flutuante = document.querySelector(".flutuante");
-    new IntersectionObserver(([e]) => { flutuante.style.visibility = e.isIntersecting ? "hidden" : "visible"; })
-      .observe(document.getElementById("pedido"));
+    const naTela = new Set();
+    const olho = new IntersectionObserver((es) => {
+      es.forEach((e) => naTela[e.isIntersecting ? "add" : "delete"](e.target));
+      flutuante.style.visibility = naTela.size ? "hidden" : "visible";
+    });
+    olho.observe(document.querySelector(".hero .pedir"));
+    olho.observe(document.getElementById("pedido"));
 
     // Galeria em cartas: a de cima sai pro lado e vai pra baixo da outra
     document.querySelectorAll(".baralho").forEach((b) => {
@@ -258,55 +245,105 @@
     });
 
     const foto = document.getElementById("foto");
+    const contato = document.getElementById("contato");
+    const enviar = document.getElementById("enviar");
+    const textoEnviar = enviar.textContent;
     const preview = document.getElementById("preview");
+    let fotoPronta = null; // promessa com a foto já reduzida
+
+    // Botões "pedir": descem até o formulário e, se ainda não tem foto, já abrem a galeria do celular.
+    document.querySelectorAll(".pedir").forEach((b) => b.addEventListener("click", () => { if (!foto.files[0]) foto.click(); }));
+
+    // Foto de celular é pesada: reduz antes de enviar, pra chegar rápido no pagamento mesmo no 4G.
+    async function reduzir(f) {
+      try {
+        const bmp = await createImageBitmap(f);
+        const k = Math.min(1, 2048 / Math.max(bmp.width, bmp.height));
+        if (k === 1 && f.size < 1.5 * 1024 * 1024) return f;
+        const tela = document.createElement("canvas");
+        tela.width = Math.round(bmp.width * k); tela.height = Math.round(bmp.height * k);
+        const ctx = tela.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, tela.width, tela.height);
+        ctx.drawImage(bmp, 0, 0, tela.width, tela.height);
+        const b = await new Promise((ok) => tela.toBlob(ok, "image/jpeg", 0.9));
+        return b && b.size < f.size ? new File([b], "foto.jpg", { type: "image/jpeg" }) : f;
+      } catch (e) { return f; } // navegador antigo: vai a original
+    }
+
     foto.addEventListener("change", () => {
       const f = foto.files[0];
-      if (f) { preview.src = URL.createObjectURL(f); preview.hidden = false; }
+      preview.hidden = !f;
+      document.getElementById("upload-dica").hidden = !!f;
+      document.getElementById("upload-texto").textContent = f ? "✔ Foto escolhida (toque pra trocar)" : "📸 Toque pra escolher a foto do pet";
+      fotoPronta = f ? reduzir(f) : null;
+      if (!f) return;
+      if (preview.src) URL.revokeObjectURL(preview.src);
+      preview.src = URL.createObjectURL(f);
+      mostrarErro("");
+      document.getElementById("form-pedido").scrollIntoView({ block: "start" });
+    });
+
+    // Um campo só: descobre se é e-mail ou @ do Instagram. Devolve null se não parecer nenhum dos dois.
+    function lerContato(v) {
+      v = v.trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/[/?].*$/, "");
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { email: v };
+      v = v.replace(/^@\s*/, "");
+      // "fulano.gmail.com" é e-mail sem o @, não perfil
+      if (/^[a-z0-9._]{1,30}$/i.test(v) && !/(gmail|hotmail|outlook|yahoo|icloud)(\.com(\.br)?)?$/i.test(v)) return { instagram: v };
+      return null;
+    }
+    contato.addEventListener("input", () => {
+      const c = lerContato(contato.value);
+      document.getElementById("contato-dica").textContent = !c ? "é pra onde o desenho vai"
+        : c.email ? "o desenho vai pro seu e-mail" : "o desenho vai no Direct de @" + c.instagram;
     });
 
     if (new URLSearchParams(location.search).get("pagamento") === "falhou") {
-      mostrarErro(t("O pagamento não foi concluído. Pode tentar de novo.", "The payment wasn't completed. You can try again."));
+      mostrarErro("O pagamento não foi concluído. Pode tentar de novo.");
     }
 
-    function mostrarErro(msg) {
+    function mostrarErro(msg, campo) {
       const box = document.getElementById("erro-form");
       box.textContent = msg; box.style.display = msg ? "block" : "none";
+      if (campo) campo.focus();
     }
+    function liberarBotao() { enviar.disabled = false; enviar.textContent = textoEnviar; }
+    // Voltou do pagamento pelo "voltar" do celular: a página volta congelada, com o botão travado.
+    window.addEventListener("pageshow", (e) => { if (e.persisted) liberarBotao(); });
 
     document.getElementById("form-pedido").addEventListener("submit", async (ev) => {
       ev.preventDefault();
-      const form = ev.target;
+      if (enviar.disabled) return;
       mostrarErro("");
-      const f = foto.files[0];
-      if (!f) return mostrarErro(t("Escolha a foto do pet.", "Pick your pet's photo."));
-      if (f.size > 10 * 1024 * 1024) return mostrarErro(t("A foto pode ter no máximo 10 MB.", "The photo can be 10 MB at most."));
-      if (!form.nome_pet.value.trim()) return mostrarErro(t("Qual o nome do pet?", "What's your pet's name?"));
-      if (!form.email.checkValidity() || !form.email.value) return mostrarErro(t("Confere o e-mail?", "Can you double-check the email?"));
-      if (!form.aceite.checked) return mostrarErro(t("Marque a caixinha de autorização pra continuar.", "Check the permission box to continue."));
+      if (!foto.files[0]) return mostrarErro("Falta a foto do pet.", foto);
+      const c = lerContato(contato.value);
+      if (!c) return mostrarErro(contato.value.trim() ? "Confere o e-mail ou o @ do Instagram?" : "Falta o seu e-mail ou o @ do Instagram.", contato);
 
-      const botao = document.getElementById("enviar");
-      const textoBotao = botao.textContent;
-      botao.disabled = true; botao.textContent = t("Enviando a foto…", "Uploading the photo…");
+      enviar.disabled = true; enviar.textContent = "Enviando a foto…";
       try {
-        const dados = new FormData(form);
-        dados.delete("aceite");
-        dados.set("idioma", IDIOMA.atual); // en = US$ pela Stripe; pt = R$ pelo Mercado Pago
+        const f = await fotoPronta;
+        if (f.size > 10 * 1024 * 1024) throw new Error("A foto pode ter no máximo 10 MB.");
+        const dados = new FormData(ev.target);
+        dados.delete("contato");
+        dados.set("foto", f);
+        dados.set("email", c.email || "");
+        dados.set("instagram", c.instagram || "");
         const r = await fetch(C.SUPABASE_URL + "/functions/v1/criar-pedido", {
           method: "POST",
           headers: { apikey: C.SUPABASE_ANON_KEY },
           body: dados,
-        });
+        }).catch(() => { throw new Error("A internet falhou. Tenta de novo?"); });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || !j.pagamento_url) throw new Error(j.erro || t("Algo deu errado. Tenta de novo?", "Something went wrong. Try again?"));
-        botao.textContent = t("Indo pro pagamento…", "Going to payment…");
+        if (!r.ok || !j.pagamento_url) throw new Error(j.erro || "Algo deu errado. Tenta de novo?");
+        enviar.textContent = "Indo pro pagamento…";
         // Conta quem chegou no pagamento; espera o envio (até 1 s) antes de sair da página.
         let foi = false;
         const ir = () => { if (!foi) { foi = true; location.href = j.pagamento_url; } };
-        gtag("event", "begin_checkout", { currency: t("BRL", "USD"), value: t(C.PRECO, C.PRECO_EN), event_callback: ir });
+        gtag("event", "begin_checkout", { currency: "BRL", value: C.PRECO, event_callback: ir });
         setTimeout(ir, 1000);
       } catch (e) {
         mostrarErro(e.message);
-        botao.disabled = false; botao.textContent = textoBotao;
+        liberarBotao();
       }
     });
   </script>
